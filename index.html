@@ -323,10 +323,13 @@ li.now b{color:var(--warn)}
 .alpha tr:first-child td{color:var(--dim)}
 .alpha tr:last-child td{color:var(--acc)}
 .scroll-x{overflow-x:auto;padding-bottom:6px;max-width:100%}
-.rail-grid{display:grid;gap:2px;margin-top:10px;width:max-content}
-.rail-grid input{width:26px;height:30px;padding:0;text-align:center;text-transform:uppercase;font-weight:700;border-radius:3px}
-.rail-grid input.zz{background:#12301f;border-color:var(--acc-d)}
-.rail-grid .cn{font:10px var(--mono);color:var(--dim);text-align:center}
+.sky-rod{margin-top:10px;width:max-content;padding:10px 14px;border-radius:16px;background:linear-gradient(180deg,#3e2914,#7a5530 22%,#b48650 50%,#7a5530 78%,#3e2914);box-shadow:0 6px 14px rgba(0,0,0,.35)}
+.sky-grid{display:grid;gap:3px 2px;align-items:center}
+.sky-lbl{font:11px var(--mono);color:#f6e7c8;white-space:nowrap;padding-right:6px}
+.sky-c,.sky-grid input{width:26px;height:30px;min-width:0;padding:0;display:flex;align-items:center;justify-content:center;text-align:center;font:700 15px var(--mono);color:#2a1a08;text-transform:uppercase;border-radius:2px;border:0;background:repeating-linear-gradient(115deg,#efe2c0 0 9px,#e2d1a6 9px 11px)}
+.sky-grid input:focus{outline:2px solid var(--acc)}
+.sky-k{font:700 22px var(--mono);color:var(--acc);min-width:34px;text-align:center}
+.sky-read{margin-top:12px}
 .brute{border-collapse:collapse;font-family:var(--mono);width:100%;max-width:520px}
 .brute td,.brute th{border:1px solid var(--line);padding:3px 6px}
 .brute th{color:var(--dim);font-weight:400;text-align:left}
@@ -600,7 +603,7 @@ const ICONS = {
   tools: '<rect x="2" y="8" width="20" height="12.5" rx="2" fill="#ff5d6c"/><path d="M8 8V5.5h8V8" stroke="#ff9aa3" stroke-width="2" fill="none"/><rect x="2" y="12.5" width="20" height="2" fill="#a8323d"/><rect x="10.5" y="11.5" width="3" height="4" rx=".5" fill="#ffd2d6"/>',
   exe: '<rect x="3" y="3" width="18" height="18" rx="3" fill="#ffb547"/><path d="M7.5 8.5l4 3.5-4 3.5M13 16h4" stroke="#3a2600" stroke-width="2" fill="none"/>',
   lock: '<rect x="5" y="10" width="14" height="11" rx="2" fill="#ff5d6c"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="#ff9aa3" stroke-width="2" fill="none"/>',
-  rail: '<rect x="2" y="3" width="20" height="18" rx="2.5" fill="#1d2b38"/><path d="M4 7.5h16M4 12h16M4 16.5h16" stroke="#4a6274"/><path d="M5 7.5l4.5 4.5 4.5 4.5 4.5-4.5" stroke="#38e8a0" stroke-width="2" fill="none"/>',
+  rail: '<rect x="2" y="3" width="20" height="18" rx="2.5" fill="#1d2b38"/><rect x="4" y="9.5" width="16" height="5" rx="2.5" fill="#b48650"/><path d="M7.5 9.5l-1.5 5M11 9.5l-1.5 5M14.5 9.5l-1.5 5M18 9.5l-1.5 5" stroke="#efe2c0" stroke-width="1.6"/>',
   brute: '<rect x="2" y="3" width="20" height="18" rx="2.5" fill="#1d2b38"/><text x="12" y="15.5" font-size="8.5" text-anchor="middle" fill="#4cc3ff" font-family="Consolas,monospace" font-weight="700">1-25</text>',
   subst: '<rect x="2" y="3" width="20" height="18" rx="2.5" fill="#1d2b38"/><text x="12" y="15.5" font-size="8.5" text-anchor="middle" fill="#c58cff" font-family="Consolas,monospace" font-weight="700">A→?</text>',
   freq: '<rect x="2" y="3" width="20" height="18" rx="2.5" fill="#1d2b38"/><rect x="5.5" y="11" width="3" height="7" fill="#4cc3ff"/><rect x="10.5" y="6" width="3" height="12" fill="#4cc3ff"/><rect x="15.5" y="9" width="3" height="9" fill="#7bd88f"/>',
@@ -612,14 +615,14 @@ const ICON = n => `<svg viewBox="0 0 24 24" class="svgi">${ICONS[n] || ''}</svg>
 /* ================= Inhalte ================= */
 // Asservate. zettel, rot7 und whiteboard liegen physisch im Büro, der Rest im Computer.
 const FILES = {
-  zettel:     { name: 'Notfallzettel',              path: 'am Monitor',                           cipher: 'BMQHJ JANWJ JQXTN GWNXN JJWYZ LIXJI JSJIX SJSNW' },
+  zettel:     { name: 'Notfallzettel',              path: 'am Monitor',                           cipher: 'BYIJN JJNJQ XJIQN NJZJS WSGXM LJAJX SNWHI JXTWW' },
   rot7:       { name: 'rot7.txt (Ausdruck)',        path: 'Startmappe A',                         cipher: 'DPY ZPUK PT ULAG. KPL SVNZ KLY SLPADHYAL OHILU DPY PU LPU HYJOPC RVWPLYA. WHZZDVYA CPLY GDLP ULBU.' },
-  whiteboard: { name: 'Whiteboard',                 path: 'an der Wand',                          cipher: 'ANNAO UEADI ODEPS WRFEF ISCTM RRSTN NH' },
+  whiteboard: { name: 'Whiteboard',                 path: 'an der Wand',                          cipher: 'ANNAO UEADO ESREI CMRRS TNNHI DPWFF ST' },
   readme:     { name: 'LIES_MICH.txt',              path: 'Desktop' },
   trash:      { name: 'HINWEIS_CERT.txt',           path: 'Buchhaltungsrechner / Papierkorb' },
   spiegel:    { name: 'spiegel.txt',                path: 'Buchhaltungsrechner / Downloads',      cipher: 'DRI HRMW WZH HXSZGGVMGVZN' },
   stand:      { name: 'stand.txt',                  path: 'Buchhaltungsrechner / Log-Archiv',     cipher: 'LXG WPQTC STC RPTHPGITXA KDB CDIUPAAOTIITA STH PSBXCH VTZCPRZI. SXT KTGHRWXTQJCV XHI UJTCU. STC GTHI KTGHITWTC LXG CXRWI.' },
-  notizen:    { name: 'notizen_privat.txt',         path: 'Serverraum-NAS / Admin',               cipher: 'AHOTEWA BPWM QTLZ. KTW BWMAIXMOPAF KWM RWTOIXMOW ZXO TQQWM AHLZ KXU UOXAKXMKVXUUIHMO. KXU QPUU TLZ AXLZ KWQ PMRXPY KMTAFWAK XWAKWMA. XPUUWMKWQ UHRROWA KTW QTOXMYWTOWM JWTAW RTAJU TA PAYWJXAAOWA MWLZAPAFWA XAJRTLJWA. QWTAWA AHOBXRREWOOWR ZXYW TLZ EPWMUO QTO WTAWQ EXPA QTO DTWM EWTRWA PAK KXAXLZ QTO LXWUXM DWMULZRPWUUWRO. KTW DWMULZTWYPAF ULZMWTYW TLZ ATMFWAKU XPB.' }
+  notizen:    { name: 'notizen_privat.txt',         path: 'Serverraum-NAS / Admin',               cipher: 'AHOTEWA BPWM QTLZ. KTW BWMAIXMOPAF KWM RWTOIXMOW ZXO TQQWM AHLZ KXU UOXAKXMKVXUUIHMO. KXU QPUU TLZ AXLZ KWQ PMRXPY KMTAFWAK XWAKWMA. XPUUWMKWQ UHRROWA KTW QTOXMYWTOWM JWTAW RTAJU TA PAYWJXAAOWA MWLZAPAFWA XAJRTLJWA. QWTAWA AHOBXRREWOOWR ZXYW TLZ EPWMUO QTO WTAWM UJSOXRW QTO DTWM YPLZUOXYWA VMH PQKMWZPAF PAK KXAXLZ QTO LXWUXM DWMULZRPWUUWRO. KTW DWMULZTWYPAF ULZMWTYW TLZ ATMFWAKU XPB.' }
 };
 
 // Ordnerstruktur der gespiegelten Datenträger ("Dieser PC")
@@ -713,12 +716,15 @@ const WIKI = {
     <pre>Klar:   A B C D E F G H I J K L M N O P Q R S T U V W X Y Z
 ROT3:   D E F G H I J K L M N O P Q R S T U V W X Y Z A B C</pre>
     <p>Wer den Schlüssel kennt, schiebt zum Entschlüsseln einfach zurück.</p>` },
-  2: { title: 'Transposition: Buchstaben im Zickzack', html: `
+  2: { title: 'Transposition: Die Skytale', html: `
     <p>Bei einer <b>Transposition</b> bleiben alle Buchstaben erhalten, nur ihre <b>Reihenfolge</b> ändert sich.</p>
-    <p>Beim <b>Gartenzaun-Verfahren</b> schreibt man den Text im Zickzack auf mehrere Zeilen und liest ihn dann Zeile für Zeile ab. Mit 2 Zeilen wird aus GEHEIMNIS der Geheimtext GHINS EEMI:</p>
-    <pre>Zeile 1:  G . H . I . N . S    →  GHINS
-Zeile 2:  . E . E . M . I .    →  EEMI</pre>
-    <p>Zum Entschlüsseln zählt man, wie viele Buchstaben in jede Zeile gehören, trägt sie ein und liest wieder im Zickzack.</p>
+    <p>Schon die Spartaner nutzten dafür die <b>Skytale</b>: Man wickelt ein Band schraubenförmig um einen Stab und schreibt die Nachricht längs des Stabs. Abgewickelt stehen die Buchstaben durcheinander auf dem Band.</p>
+    <p>Der <b>Schlüssel</b> ist die Dicke des Stabs, also wie viele Buchstaben bei einer Umdrehung um den Stab herum passen. Mit 3 Buchstaben pro Umdrehung wird aus TREFFENHEUTE:</p>
+    <pre>Seite 1:  T R E F
+Seite 2:  F E N H
+Seite 3:  E U T E
+Band abgewickelt:  TFE REU ENT FHE</pre>
+    <p>Zum Entschlüsseln wickelt man das Band um einen gleich dicken Stab – oder man liest einfach <b>jeden 3. Buchstaben</b>: T, R, E, F … Mit einem falsch dicken Stab ergibt sich nur Buchstabensalat.</p>
     <p><b>Erkennungsmerkmal:</b> Ein transponierter Text enthält dieselben Buchstaben wie normales Deutsch, nur durcheinander.</p>` },
   3: { title: 'Wie sicher ist Caesar?', html: `
     <p>Alle möglichen Schlüssel eines Verfahrens bilden seinen <b>Schlüsselraum</b>. Bei Caesar gibt es nur <b>25</b> sinnvolle Verschiebungen.</p>
@@ -741,7 +747,7 @@ Zeile 2:  . E . E . M . I .    →  EEMI</pre>
 const AKTE = {
   shift: { label: 'Verschiebung des Caesar-Teils vom Notfallzettel', ok: ['5', 'FUENF', 'FUNF'], ph: 'Zahl', num: true },
   tries: { label: 'Wie viele Versuche braucht ein Angreifer bei Caesar höchstens?', ok: ['25', 'FUENFUNDZWANZIG', 'FUNFUNDZWANZIG'], ph: 'Zahl', num: true },
-  rows:  { label: 'Zeilenzahl des Gartenzauns vom Notfallzettel', ok: ['4', 'VIER'], ph: 'Zahl', num: true },
+  rows:  { label: 'Buchstaben pro Umdrehung der Skytale vom Notfallzettel', ok: ['4', 'VIER'], ph: 'Zahl', num: true },
   group: { label: 'Name der Tätergruppe', ok: ['SCHATTENTEAM', 'DASSCHATTENTEAM'], ph: 'Name' }
 };
 
@@ -755,9 +761,9 @@ const PUZZLES = {
     'ROT7 heißt: Jeder Buchstabe wurde um 7 Stellen verschoben.',
     'Aus D wird W. Verschiebt jeden Buchstaben um 7 Stellen zurück.'] },
   r2: { title: 'Rätsel 2 – Das Whiteboard aus dem Serverraum', tag: 'Strang B', avail: () => true, solved: () => state.unlocked.admin, hints: [
-    'Lest Wiki 2 in Startmappe B. Passt die Zaunskizze am Whiteboard zu dem Verfahren, das dort beschrieben ist?',
-    'Schreibt einen Text im Zickzack auf drei Zeilen und lest ihn Zeile für Zeile ab. So entsteht der Geheimtext. Ihr müsst den Weg rückwärts gehen.',
-    'In die obere Zeile gehören die ersten 8 Buchstaben (ANNAOUEA), in die mittlere die nächsten 16, in die untere die letzten 8.'] },
+    'Lest Wiki 2 in Startmappe B. Welches Gerät ist neben dem Text am Whiteboard skizziert?',
+    'Das ist eine Skytale. Zählt an der Skizze, wie viele Buchstaben um den Stab herum passen, und stellt diese Zahl im Werkzeug „Skytale“ (Forensik-Tools) ein.',
+    'Um den Stab passen 8 Buchstaben. Lest jeden 8. Buchstaben: A, D, M, I … Dann beginnt ihr beim 2. Buchstaben: N, O, R, D …'] },
   r3: { title: 'Rätsel 3 – Die Nachricht im Log-Archiv', tag: 'Strang A', avail: () => state.unlocked.logs, solved: () => akteOk('shift'), hints: [
     'Lest Wiki 3. Wie viele mögliche Schlüssel gibt es bei Caesar überhaupt?',
     'Probiert alle Verschiebungen aus – am schnellsten mit dem Werkzeug „Caesar-Scheibe & Brute Force“ (Forensik-Tools). Tragt die Versuche in die Tabelle ein.',
@@ -769,7 +775,7 @@ const PUZZLES = {
   r5: { title: 'Rätsel 5 – Der Notfallzettel', tag: 'Zusammenführung', avail: () => true, solved: () => state.unlocked.restore, hints: [
     'Ihr braucht je eine Information aus beiden Strängen. Tauscht euch aus, was ihr gefunden habt.',
     'Lest Wiki 5. Der Administrator hat zwei Verfahren kombiniert. Macht beide nacheinander rückgängig.',
-    'Erst jeden Buchstaben um 5 zurückschieben, dann den Text auf 4 Zeilen verteilen: 7, 13, 13 und 7 Zeichen.'] },
+    'Erst jeden Buchstaben um 5 zurückschieben (Caesar-Werkzeug, „Text kopieren“), dann den Text in die Skytale mit 4 Buchstaben pro Umdrehung einfügen und längs des Stabs lesen.'] },
   zusatz: { title: 'Zusatzrätsel – Die Signatur der Angreifer', tag: 'optional', avail: () => !!state.seen.spiegel, solved: () => akteOk('group'), hints: [
     'Schreibt das Alphabet einmal vorwärts und darunter einmal rückwärts.'] }
 };
@@ -788,7 +794,7 @@ function freshState() {
     seen: {}, wiki: { 5: true },
     wins: [], exSel: 'pc', browserPage: 5, mailSel: null, mailRead: {}, mailNotified: false,
     notes: '', brute: { word: '', rows: Array(25).fill(''), src: 'stand', custom: '' },
-    rail: { rows: 3, cols: 32, cells: {}, zz: true, src: 'whiteboard', custom: '' },
+    rail: { k: 2, cells: {}, src: 'whiteboard', custom: '' },   // Skytale: k = Buchstaben pro Umdrehung
     subst: { src: 'notizen', custom: '', maps: {} },
     freq: { src: 'notizen', custom: '', sort: 'count', manual: {} },
     caesar: { k: 0, rot: 0 },
@@ -802,9 +808,9 @@ function freshState() {
 
 // Schwierigkeitsstufen, die die Lehrkraft im Lehrkraft-Modus wählt
 const LEVELS = {
-  leicht: { label: 'Leicht',  autoCount: true,  substCounts: true,  zigzag: true,  caesarPreview: true,  desc: 'Häufigkeitszähler zählt automatisch, Zuordnungstabelle zeigt Anzahlen, das Caesar-Werkzeug zeigt den Text zur eingestellten Verschiebung, Zickzack-Markierung im Gartenzaun-Raster verfügbar.' },
-  mittel: { label: 'Mittel',  autoCount: true,  substCounts: true,  zigzag: true,  caesarPreview: true,  desc: 'Wie Leicht: automatisches Zählen, Textvorschau im Caesar-Werkzeug und Zickzack-Markierung. (Standard)' },
-  schwer: { label: 'Schwer',  autoCount: false, substCounts: false, zigzag: false, caesarPreview: false, desc: 'Die Gruppe zählt die Buchstaben in Rätsel 4 selbst, schiebt im Caesar-Werkzeug jeden Buchstaben selbst zurück, und im Gartenzaun-Raster gibt es keine Zickzack-Markierung.' }
+  leicht: { label: 'Leicht',  autoCount: true,  substCounts: true,  skyPreview: true,  caesarPreview: true,  desc: 'Häufigkeitszähler zählt automatisch, Zuordnungstabelle zeigt Anzahlen, Caesar-Werkzeug und Skytale zeigen den Text zur gewählten Einstellung.' },
+  mittel: { label: 'Mittel',  autoCount: true,  substCounts: true,  skyPreview: true,  caesarPreview: true,  desc: 'Wie Leicht: automatisches Zählen und Textvorschau im Caesar-Werkzeug und an der Skytale. (Standard)' },
+  schwer: { label: 'Schwer',  autoCount: false, substCounts: false, skyPreview: false, caesarPreview: false, desc: 'Die Gruppe zählt die Buchstaben in Rätsel 4 selbst, schiebt im Caesar-Werkzeug jeden Buchstaben selbst zurück und wickelt die Skytale selbst auf (leeres Raster).' }
 };
 const opt = k => (LEVELS[state.settings.level] || LEVELS.mittel)[k];
 let state = load();
@@ -999,11 +1005,12 @@ const akteOk = k => {
 let drafts = { akte: {}, pw: {} };
 const unreadMails = () => visibleMails().filter(m => !state.mailRead[m.id]).length;
 const monitorOpen = () => !$('#monitor').classList.contains('hidden');
-function railPattern(len, rows) {
-  const p = []; let r = 0, d = 1;
-  for (let i = 0; i < len; i++) { p.push(r); if (rows > 1) { if (r === 0) d = 1; else if (r === rows - 1) d = -1; r += d; } }
-  return p;
-}
+// Skytale: k = Buchstaben pro Umdrehung (Stabdicke); eine Spalte im Raster = eine Umdrehung des Bandes
+const skyK = () => Math.min(12, Math.max(2, Number(state.rail.k) || 2));
+const skyLetters = () => [...srcText(state.rail.src, state.rail.custom).toUpperCase()].filter(c => AZ.includes(c));
+const skyCols = () => Math.max(1, Math.ceil((skyLetters().length || 20) / skyK()));
+// Längs des Stabs lesen: Seite r enthält jeden k-ten Buchstaben ab Position r
+const skyRows = (letters, k) => Array.from({ length: k }, (_, r) => letters.filter((_, i) => i % k === r).join(''));
 function elapsedMs() {
   if (!state.startedAt) return 0;
   const end = state.finishedAt || state.pausedAt || Date.now();
@@ -1112,7 +1119,7 @@ const DESKTOP = [
   ['browser', 'globe', 'CERT-Wiki'], ['file:readme', 'doc', 'LIES_MICH.txt'], ['akte', 'akte', 'Ermittlungs­akte'],
   ['hints', 'hint', 'Hinweise'], ['notes', 'notes', 'Notizblock'], ['tools', 'tools', 'Forensik-Tools']
 ];
-const TOOLS = [['rail', 'rail', 'Gartenzaun-Raster'], ['brute', 'brute', 'Caesar-Scheibe & Brute Force'], ['subst', 'subst', 'Zuordnungstabelle A–Z'], ['freq', 'freq', 'Häufigkeitszähler']];
+const TOOLS = [['rail', 'rail', 'Skytale'], ['brute', 'brute', 'Caesar-Scheibe & Brute Force'], ['subst', 'subst', 'Zuordnungstabelle A–Z'], ['freq', 'freq', 'Häufigkeitszähler']];
 
 const APPS = {
   explorer: { icon: 'pc', w: 760, h: 470, flush: true, title: () => FS[state.exSel] ? FS[state.exSel].name : 'Dieser PC', render: renderExplorer },
@@ -1126,7 +1133,7 @@ const APPS = {
   akte:     { icon: 'akte', w: 600, h: 560, title: () => 'Ermittlungsakte', render: () => TOOL_RENDER.akte() },
   hints:    { icon: 'hint', w: 600, h: 560, title: () => 'Hinweise', render: () => TOOL_RENDER.hints() },
   notes:    { icon: 'notes', w: 520, h: 460, title: () => 'Notizblock', render: () => TOOL_RENDER.notes() },
-  rail:     { icon: 'rail', w: 860, h: 560, title: () => 'Gartenzaun-Raster', render: () => TOOL_RENDER.rail() },
+  rail:     { icon: 'rail', w: 860, h: 600, title: () => 'Skytale', render: () => TOOL_RENDER.rail() },
   brute:    { icon: 'brute', w: 900, h: 640, title: () => 'Caesar-Scheibe & Brute Force', render: () => TOOL_RENDER.brute() },
   subst:    { icon: 'subst', w: 720, h: 560, title: () => 'Zuordnungstabelle A–Z', render: () => TOOL_RENDER.subst(), after: () => updateSubst() },
   freq:     { icon: 'freq', w: 700, h: 640, title: () => 'Häufigkeitszähler', render: () => TOOL_RENDER.freq(), after: () => updateFreq() }
@@ -1324,7 +1331,7 @@ Asservat in Startmappe A abgelegt.</div>`;
       <div class="flip"><button class="btn ghost" data-action="flip">↻ Ausdruck umdrehen</button></div>
       <div class="backside hidden" data-backside>Wie viele Versuche braucht ein Angreifer bei Caesar höchstens?</div>
       <div class="box"><h4>Erkenntnisse sichern</h4>${akteField('shift')}${akteField('tries')}</div>`;
-    case 'notizen': return head + `<div class="term">$ wc -m notizen_privat.txt  →  308 Buchstaben\n$ cat notizen_privat.txt</div><br><div class="cipher" style="font-size:15px">${esc(f.cipher)}</div>
+    case 'notizen': return head + `<div class="term">$ wc -m notizen_privat.txt  →  ${[...f.cipher].filter(c => AZ.includes(c)).length} Buchstaben\n$ cat notizen_privat.txt</div><br><div class="cipher" style="font-size:15px">${esc(f.cipher)}</div>
       <div class="box"><h4>Erkenntnis sichern</h4>${akteField('rows')}</div>`;
   }
   return head;
@@ -1363,7 +1370,7 @@ function fixSrc(o, pref = ['notizen']) {
   if (o.src !== 'custom' && !ids.includes(o.src)) o.src = [].concat(pref).find(p => ids.includes(p)) || ids[0] || 'custom';
 }
 const TOOL_SRC_PREF = { rail: ['whiteboard', 'zettel'], brute: ['stand', 'rot7', 'zettel'], freq: ['notizen'] };
-// Textauswahl mit Anzeige des Geheimtexts (Gartenzaun, Brute Force, Häufigkeit)
+// Textauswahl mit Anzeige des Geheimtexts (Skytale, Brute Force, Häufigkeit)
 function textPanel(tool) {
   const o = state[tool]; fixSrc(o, TOOL_SRC_PREF[tool]);
   const t = srcText(o.src, o.custom), n = [...t.toUpperCase()].filter(c => AZ.includes(c)).length;
@@ -1412,22 +1419,15 @@ const TOOL_RENDER = {
     return h;
   },
   rail() {
-    const R = state.rail.rows, C = state.rail.cols, key = R + 'x' + C, cells = state.rail.cells[key] || {};
-    const pat = railPattern(C, R);
-    let g = `<div class="rail-grid" style="grid-template-columns:repeat(${C},26px)">`;
-    for (let c = 0; c < C; c++) g += `<div class="cn">${c + 1}</div>`;
-    for (let r = 0; r < R; r++) for (let c = 0; c < C; c++)
-      g += `<input data-cell="${r},${c}" value="${esc(cells[r + ',' + c] || '')}" class="${opt('zigzag') && state.rail.zz && pat[c] === r ? 'zz' : ''}">`;
-    g += '</div>';
-    return `${wikiLinks(2, 5)}<p class="tool-intro">Ein leeres Raster für den Gartenzaun. Stellt Zeilen und Spalten ein und tragt Buchstaben ein. Nach jedem Buchstaben springt der Cursor weiter${opt('zigzag') ? ' – ist „Zickzack markieren“ an, direkt zum nächsten markierten Feld' : ''}. Leerzeichen werden übergangen, ihr könnt den Text also auch einfügen (Strg+V). Mit den Pfeiltasten wechselt ihr frei zwischen den Feldern.</p>
-      ${textPanel('rail')}
-      <div class="row" style="align-items:center;margin-top:12px">
-        <label class="dim mono">Zeilen <select data-rail="rows">${[2, 3, 4, 5, 6].map(n => `<option ${n === R ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
-        <label class="dim mono">Spalten <input data-rail="cols" type="number" min="5" max="60" value="${C}" style="width:70px;flex:none;min-width:0"></label>
-        ${opt('zigzag') ? `<label class="dim mono"><input type="checkbox" data-rail="zz" ${state.rail.zz ? 'checked' : ''} style="min-width:0;flex:none"> Zickzack markieren</label>` : ''}
-        <button class="btn ghost" data-action="railFit">Spalten = Textlänge</button>
-        <button class="btn ghost" data-action="railClear">Raster leeren</button>
-      </div><div class="scroll-x">${g}</div>`;
+    const panel = textPanel('rail'), k = skyK(), prev = opt('skyPreview');
+    return `${wikiLinks(2, 5)}<p class="tool-intro">${prev
+      ? 'Bei der Skytale ist ein Band um einen Stab gewickelt. Stellt ein, wie viele Buchstaben um den Stab herum passen (Stabdicke). Das Band wickelt sich dann auf, und ihr lest jede Seite des Stabs von links nach rechts. Bei der richtigen Stabdicke ergibt sich lesbares Deutsch.'
+      : 'Wickelt das Band selbst auf: Stellt ein, wie viele Buchstaben um den Stab herum passen (Stabdicke), und tragt den Geheimtext Spalte für Spalte von oben nach unten ein – eine Spalte ist eine Umdrehung. Danach lest ihr jede Seite von links nach rechts. Leerzeichen werden übergangen, Einfügen mit Strg+V geht auch.'}</p>
+      ${panel}
+      <div class="row" style="align-items:center;margin-top:12px"><span class="dim mono">Buchstaben pro Umdrehung:</span>
+        <button class="btn ghost" style="padding:2px 12px" data-action="skyK" data-d="-1" title="Dünnerer Stab">◀</button><b class="sky-k">${k}</b><button class="btn ghost" style="padding:2px 12px" data-action="skyK" data-d="1" title="Dickerer Stab">▶</button>
+        ${prev ? '' : '<button class="btn ghost" data-action="railClear">Raster leeren</button>'}</div>
+      <div data-skybox>${skyBox()}</div>`;
   },
   brute() {
     let rows = '';
@@ -1441,7 +1441,7 @@ const TOOL_RENDER = {
         <span class="dim mono" style="font-size:12px">Text mit Verschiebung <b class="caesar-k">${k}</b> zurückgeschoben</span><button class="btn ghost" style="padding:2px 10px" data-action="caesar" data-d="1" title="Scheibe weiterdrehen">▶</button></div>
         <div class="cipher tool-text" data-dec>${esc(caesarDecode(srcText(state.brute.src, state.brute.custom), k))}</div>
         <div class="row" style="margin-top:8px"><button class="btn ghost" data-action="bruteTake" ${k ? '' : 'disabled'}>⬇ Erstes Wort in Zeile <span class="caesar-k">${k}</span> eintragen</button>
-        <button class="btn ghost" data-action="copyDec" title="Den zurückgeschobenen Text kopieren, z. B. zum Einfügen ins Gartenzaun-Raster">📋 Text kopieren</button></div></div>` : ''}
+        <button class="btn ghost" data-action="copyDec" title="Den zurückgeschobenen Text kopieren, z. B. zum Einfügen in die Skytale">📋 Text kopieren</button></div></div>` : ''}
       <div class="brute-wrap"><div>${caesarDisc(280)}</div>
       <div><div class="row" style="margin-bottom:10px;align-items:center"><span class="dim mono">Erstes Wort:</span><input data-brute="word" value="${esc(state.brute.word)}" maxlength="20" style="text-transform:uppercase;max-width:160px"></div>
       <table class="brute"><tr><th>Schlüssel</th><th>Ergebnis (zurückgeschoben)</th></tr>${rows}</table></div></div>`;
@@ -1481,6 +1481,30 @@ const TOOL_RENDER = {
       <textarea data-notes rows="16" placeholder="z. B. Was hat Strang A herausgefunden? Was Strang B?">${esc(state.notes)}</textarea>`;
   }
 };
+
+// Stab mit aufgewickeltem Band: Vorschau (Leicht/Mittel) oder leeres Raster zum Selbsteintragen (Schwer)
+function skyBox() {
+  const k = skyK(), C = skyCols(), letters = skyLetters(), prev = opt('skyPreview'), cells = state.rail.cells['k' + k] || {};
+  let g = `<div class="scroll-x"><div class="sky-rod"><div class="sky-grid" style="grid-template-columns:auto repeat(${C},26px)">`;
+  for (let r = 0; r < k; r++) {
+    g += `<div class="sky-lbl">Seite ${r + 1}</div>`;
+    for (let c = 0; c < C; c++) g += prev ? `<div class="sky-c">${letters[c * k + r] || ''}</div>`
+      : `<input data-cell="${r},${c}" value="${esc(cells[r + ',' + c] || '')}" autocomplete="off">`;
+  }
+  g += '</div></div></div>';
+  if (!prev) return g;
+  const read = letters.length ? skyRows(letters, k).join(' ') : '';
+  return g + `<div class="sky-read"><div class="dim mono" style="font-size:12px">Längs des Stabs gelesen (Seite 1, Seite 2, …):</div>
+    <div class="cipher tool-text">${read ? esc(read) : '<span class="dim">Noch kein Text gewählt.</span>'}</div>
+    <div class="row" style="margin-top:8px"><button class="btn ghost" data-action="copySky" ${read ? '' : 'disabled'}>📋 Text kopieren</button></div></div>`;
+}
+const updateSky = () => { const b = document.querySelector('[data-skybox]'); if (b) b.innerHTML = skyBox(); };
+// Text in die Zwischenablage kopieren (mit Ausweichweg für Seiten ohne Zugriff auf die Zwischenablage)
+function copyText(text, msg) {
+  const done = () => toast(msg);
+  const fallback = () => { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (e) {} ta.remove(); };
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
+}
 
 function caesarHTML() {
   return `<p class="tool-intro" style="text-align:center">Außen: Klartext · Innen: Geheimtext. Dreht die innere Scheibe auf den Schlüssel. Zum Entschlüsseln sucht ihr den Geheimbuchstaben innen und lest außen ab.</p>${caesarDisc(340)}`;
@@ -1591,9 +1615,12 @@ function closeupBody(tab) {
         <div class="wb-main">${esc(FILES.whiteboard.cipher)}</div>
         <div class="scrib" style="left:28px;bottom:20px">Backup-Test Do. ✓</div>
         <div class="scrib" style="right:34px;top:16px;color:#2b7a3a">Kaffee!!</div>
-        <svg width="170" height="100" viewBox="0 0 150 90" fill="none" stroke="#1a3d8f" stroke-width="3" stroke-linecap="round">
-          <line x1="8" y1="18" x2="142" y2="18"/><line x1="8" y1="45" x2="142" y2="45"/><line x1="8" y1="72" x2="142" y2="72"/>
-          <polyline points="12,18 34,45 56,72 78,45 100,18 122,45 140,72" stroke="#b0322b" stroke-width="2.5"/>
+        <svg width="190" height="100" viewBox="0 0 170 90" fill="none" stroke="#1a3d8f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="6" y="33" width="98" height="24" rx="5"/>
+          <path d="M20 33l-8 24M34 33l-8 24M48 33l-8 24M62 33l-8 24M76 33l-8 24M90 33l-8 24" stroke="#b0322b" stroke-width="2.5"/>
+          <path d="M108 45h10" stroke-width="2"/><path d="M114 41l4 4-4 4" stroke-width="2"/>
+          <polygon points="${[0, 1, 2, 3, 4, 5, 6, 7].map(i => { const a = i * Math.PI / 4; return (135 + 19 * Math.cos(a)).toFixed(1) + ',' + (45 + 19 * Math.sin(a)).toFixed(1); }).join(' ')}"/>
+          ${[0, 1, 2, 3, 4, 5, 6, 7].map(i => { const a = (i * 45 + 22.5) * Math.PI / 180; return `<circle cx="${(135 + 13 * Math.cos(a)).toFixed(1)}" cy="${(45 + 13 * Math.sin(a)).toFixed(1)}" r="2.4" fill="#b0322b" stroke="none"/>`; }).join('')}
         </svg></div>`;
     case 'caesar': return caesarHTML();
   }
@@ -1691,14 +1718,22 @@ function drawWhiteboard(x, w, h) {
   x.fillStyle = '#eef1f2'; x.fillRect(0, 0, w, h);
   const g = x.createLinearGradient(0, 0, w, h); g.addColorStop(0, 'rgba(255,255,255,.5)'); g.addColorStop(.5, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h);
   x.fillStyle = '#1a3d8f'; x.font = '700 62px "Segoe Print","Comic Sans MS",cursive'; x.textAlign = 'left';
-  x.fillText('ANNAO UEADI ODEPS', 50, 140); x.fillText('WRFEF ISCTM RRSTN NH', 50, 230);
+  const wbg = FILES.whiteboard.cipher.split(' ');
+  x.fillText(wbg.slice(0, 3).join(' '), 50, 140); x.fillText(wbg.slice(3).join(' '), 50, 230);
   x.fillStyle = '#b0322b'; x.font = '32px "Segoe Print","Comic Sans MS",cursive'; x.fillText('Backup-Test Do. ✓', 50, h - 50);
   x.fillStyle = '#2b7a3a'; x.fillText('Kaffee!!', w - 190, 70);
   x.strokeStyle = '#1a3d8f'; x.lineWidth = 6; x.lineCap = 'round';
-  const fx = w - 330, fy = h - 220;
-  [0, 1, 2].forEach(i => { x.beginPath(); x.moveTo(fx, fy + i * 60); x.lineTo(fx + 280, fy + i * 60); x.stroke(); });
-  x.strokeStyle = '#b0322b'; x.lineWidth = 5; x.beginPath();
-  [[0, 0], [46, 1], [92, 2], [138, 1], [184, 0], [230, 1], [276, 2]].forEach(([dx, r], i) => i ? x.lineTo(fx + dx, fy + r * 60) : x.moveTo(fx + dx, fy + r * 60)); x.stroke();
+  // Skizze einer Skytale: Stab mit schräg gewickeltem Band, daneben der achteckige Querschnitt (8 Buchstaben pro Umdrehung)
+  const fx = w - 400, fy = h - 200;
+  x.lineJoin = 'round'; x.strokeRect(fx, fy, 210, 56);
+  x.strokeStyle = '#b0322b'; x.lineWidth = 5;
+  for (let i = 1; i <= 6; i++) { x.beginPath(); x.moveTo(fx + i * 30, fy); x.lineTo(fx + i * 30 - 18, fy + 56); x.stroke(); }
+  const ox = fx + 300, oy = fy + 28;
+  x.strokeStyle = '#1a3d8f'; x.lineWidth = 5; x.beginPath(); x.moveTo(fx + 220, oy); x.lineTo(fx + 245, oy); x.lineTo(fx + 236, oy - 9); x.moveTo(fx + 245, oy); x.lineTo(fx + 236, oy + 9); x.stroke();
+  x.lineWidth = 6; x.beginPath();
+  for (let i = 0; i <= 8; i++) { const a = i * Math.PI / 4; i ? x.lineTo(ox + 44 * Math.cos(a), oy + 44 * Math.sin(a)) : x.moveTo(ox + 44, oy); } x.stroke();
+  x.fillStyle = '#b0322b';
+  for (let i = 0; i < 8; i++) { const a = (i + .5) * Math.PI / 4; x.beginPath(); x.arc(ox + 30 * Math.cos(a), oy + 30 * Math.sin(a), 6, 0, Math.PI * 2); x.fill(); }
 }
 function drawCity(x, w, h) {
   const on = !!state.unlocked.restore;
@@ -2383,7 +2418,7 @@ const REPORT_Q = [
 ];
 // Sicherungstabelle für die Reflexion (Verfahren, Prinzip, Schlüsselraum, Angriff)
 const REPORT_TABLE = {
-  rows: ['Caesar (rot7.txt, stand.txt)', 'Gartenzaun (Whiteboard)', 'Monoalphabetische Substitution (Notizen des Admins)', 'Gartenzaun + Caesar (Notfallzettel)', 'Atbash (spiegel.txt, optional)'],
+  rows: ['Caesar (rot7.txt, stand.txt)', 'Skytale (Whiteboard)', 'Monoalphabetische Substitution (Notizen des Admins)', 'Skytale + Caesar (Notfallzettel)', 'Atbash (spiegel.txt, optional)'],
   cols: ['Prinzip (Substitution oder Transposition?)', 'Schlüsselraum (wie viele Schlüssel?)', 'Angriff (wie habt ihr es geknackt?)']
 };
 function reportTable(print) {
@@ -2555,7 +2590,7 @@ function teacherPanel() {
       <button class="btn ghost" data-action="tUnlock" data-key="logs" ${state.unlocked.logs || !inGame ? 'disabled' : ''}>Log-Archiv (R1)</button>
       <button class="btn ghost" data-action="tUnlock" data-key="admin" ${state.unlocked.admin || !inGame ? 'disabled' : ''}>Admin-Ordner (R2)</button>
       <button class="btn ghost" data-action="tAkte" data-key="shift" ${akteOk('shift') || !inGame ? 'disabled' : ''}>Verschiebung (R3)</button>
-      <button class="btn ghost" data-action="tAkte" data-key="rows" ${akteOk('rows') || !inGame ? 'disabled' : ''}>Zeilenzahl (R4)</button>
+      <button class="btn ghost" data-action="tAkte" data-key="rows" ${akteOk('rows') || !inGame ? 'disabled' : ''}>Stabdicke (R4)</button>
       <button class="btn ghost" data-action="tUnlock" data-key="restore" ${state.unlocked.restore || !inGame ? 'disabled' : ''}>Wiederherstellung (R5)</button>
       <button class="btn ghost" data-action="tJoker" ${state.joker.available || !inGame ? 'disabled' : ''}>Joker vergeben</button></div>
     <div class="t-sec">Stand der Gruppe</div>
@@ -2571,10 +2606,10 @@ function teacherPanel() {
     <table class="sol"><tr><th>Rätsel</th><th>Fundort</th><th>Verfahren / Schlüssel</th><th>Ergebnis</th></tr>
       <tr><td>Einstieg</td><td>E-Mail im Posteingang</td><td>Mappen suchen</td><td>A: Rollcontainer unter dem Schreibtisch · B: Aktenschrank links</td></tr>
       <tr><td>1 rot7.txt</td><td>Startmappe A</td><td>Caesar, 7 (Dateiname)</td><td>WIR SIND IM NETZ … PASSWORT VIER ZWEI NEUN → <b>429</b></td></tr>
-      <tr><td>2 Whiteboard</td><td>Wand (Infos in Startmappe B)</td><td>Gartenzaun, 3 Zeilen (8/16/8)</td><td>ADMINORDNER PASSWORT FUENF EINS ACHT → <b>518</b></td></tr>
+      <tr><td>2 Whiteboard</td><td>Wand (Infos in Startmappe B)</td><td>Skytale, 8 Buchstaben pro Umdrehung (Skizze: Achteck) – jeden 8. Buchstaben lesen</td><td>ADMINORDNER PASSWORT FUENF EINS ACHT → <b>518</b></td></tr>
       <tr><td>3 stand.txt</td><td>Dieser PC › Buchhaltungsrechner › Log-Archiv</td><td>Caesar, 15 (Brute Force)</td><td>… DIE VERSCHIEBUNG IST FUENF … → <b>5</b>; Rückseite: <b>25</b></td></tr>
-      <tr><td>4 notizen_privat.txt</td><td>Dieser PC › Serverraum-NAS › Admin</td><td>monoalph. Substitution (W→E, RWTOIXMOW = LEITWARTE)</td><td>… ZAUN MIT VIER ZEILEN UND DANACH MIT CAESAR … → <b>4</b></td></tr>
-      <tr><td>5 Notfallzettel</td><td>am Monitor</td><td>Caesar 5 zurück, dann Gartenzaun 4 Zeilen (7/13/13/7)</td><td>WIEDERHERSTELLUNGSCODE SIEBEN DREI EINS VIER → <b>7314</b></td></tr>
+      <tr><td>4 notizen_privat.txt</td><td>Dieser PC › Serverraum-NAS › Admin</td><td>monoalph. Substitution (W→E, RWTOIXMOW = LEITWARTE)</td><td>… SKYTALE MIT VIER BUCHSTABEN PRO UMDREHUNG … → <b>4</b></td></tr>
+      <tr><td>5 Notfallzettel</td><td>am Monitor</td><td>Caesar 5 zurück, dann Skytale mit 4 Buchstaben pro Umdrehung (jeden 4. Buchstaben lesen)</td><td>WIEDERHERSTELLUNGSCODE SIEBEN DREI EINS VIER → <b>7314</b></td></tr>
       <tr><td>Zusatz spiegel.txt</td><td>Dieser PC › Buchhaltungsrechner › Downloads</td><td>Atbash (A↔Z)</td><td>WIR SIND DAS <b>SCHATTENTEAM</b> → Joker</td></tr></table>
     <div class="t-sec">Spiel</div><div class="t-row">
       <button class="btn bad" data-action="tReset">Spiel komplett zurücksetzen</button>
@@ -2603,17 +2638,12 @@ const ACTIONS = {
   akteCheck: el => akteCheck(el.dataset.key, el),
   hint: el => useHint(el.dataset.p),
   caesar: el => caesarStep(Number(el.dataset.d)),
-  railFit: () => {
-    const n = [...srcText(state.rail.src, state.rail.custom).toUpperCase()].filter(c => AZ.includes(c)).length;
-    if (n) { state.rail.cols = Math.min(60, Math.max(5, n)); save(); refreshApp('rail'); }
-  },
+  skyK: el => { state.rail.k = Math.min(12, Math.max(2, skyK() + Number(el.dataset.d))); save(); refreshApp('rail'); SFX.click(); },
   openWiki: el => openTarget('wiki:' + el.dataset.n),
-  copyDec: () => {
-    const text = caesarDecode(srcText(state.brute.src, state.brute.custom), state.caesar.k);
-    const done = () => toast('📋 Text kopiert – mit Strg+V z. B. ins Gartenzaun-Raster einfügen');
-    const fallback = () => { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (e) {} ta.remove(); };
-    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
-  },
+  copyDec: () => copyText(caesarDecode(srcText(state.brute.src, state.brute.custom), state.caesar.k),
+    '📋 Text kopiert – in der Skytale „Eigener Text …“ wählen und mit Strg+V einfügen'),
+  copySky: () => copyText(skyRows(skyLetters(), skyK()).join(''),
+    '📋 Text kopiert – z. B. im Caesar-Werkzeug „Eigener Text …“ wählen und mit Strg+V einfügen'),
   bruteTake: () => {
     const k = state.caesar.k, cipher = srcText(state.brute.src, state.brute.custom);
     if (!k) { toast('Dreht die Scheibe zuerst auf eine Verschiebung zwischen 1 und 25.', 'warn'); return; }
@@ -2656,7 +2686,7 @@ const ACTIONS = {
     if (open && !state.closed && !confirm(`${open} der 3 Pflichtfragen im Vorfallbericht ${open > 1 ? 'sind' : 'ist'} noch leer.\n\nTrotzdem abschließen?`)) return;
     if (!state.closed) logEv('Fall abgeschlossen', '', { id: 'closed' }); state.closed = true; save(); $('#report').classList.add('hidden'); showFinal(); SFX.success(); },
   closeFinal: () => { $('#final').classList.add('hidden'); openReport(); },
-  railClear: () => { delete state.rail.cells[state.rail.rows + 'x' + state.rail.cols]; save(); refreshApp('rail'); },
+  railClear: () => { delete state.rail.cells['k' + skyK()]; save(); refreshApp('rail'); },
   substClear: () => { state.subst.maps[state.subst.src] = {}; save(); updateSubst(); },
   flip: el => { const b = el.closest('.win-body').querySelector('[data-backside]'); if (b) b.classList.toggle('hidden'); SFX.click(); },
   focus: el => focusItem(el.dataset.key),
@@ -2821,7 +2851,7 @@ document.addEventListener('input', e => {
     // Mehrere Buchstaben auf einmal (z. B. eingefügt) auf die folgenden Felder verteilen
     const many = e.data && e.data.replace(/[^A-Za-z]/g, '').length > 1;
     if (many) { t.value = ''; fillCells(t, e.data); return; }
-    const key = state.rail.rows + 'x' + state.rail.cols, cells = state.rail.cells[key] || (state.rail.cells[key] = {});
+    const key = 'k' + skyK(), cells = state.rail.cells[key] || (state.rail.cells[key] = {});
     t.value = t.value.toUpperCase().replace(/[^A-Z]/g, '').slice(-1);
     cells[d.cell] = t.value; save();
     if (t.value) moveCell(t, 0, 1, true);
@@ -2838,6 +2868,7 @@ document.addEventListener('input', e => {
     const c = document.querySelector(`[data-tcount="${tool}"]`);
     if (c) c.textContent = [...t.value.toUpperCase()].filter(ch => AZ.includes(ch)).length + ' Buchstaben';
     if (tool === 'freq') updateFreq();
+    if (tool === 'rail') updateSky();
   }
 });
 
@@ -2847,27 +2878,25 @@ document.addEventListener('change', e => {
   else if (d.tsrc) { state[d.tsrc].src = t.value; save(); refreshApp(d.tsrc); }
   else if (d.freqsort !== undefined) { state.freq.sort = t.value; save(); updateFreq(); }
   else if (d.dashrange !== undefined) { dashRange = t.value; loadDash(); }
-  else if (d.rail === 'rows') { state.rail.rows = +t.value; save(); refreshApp('rail'); }
-  else if (d.rail === 'cols') { state.rail.cols = Math.min(60, Math.max(5, +t.value || 32)); save(); refreshApp('rail'); }
-  else if (d.rail === 'zz') { state.rail.zz = t.checked; save(); refreshApp('rail'); }
 });
 
-// follow: beim Tippen bei aktiver Zickzack-Markierung zum nächsten markierten Feld springen
+// follow: beim Tippen in der Reihenfolge des Bandes weiter – in einer Spalte nach unten, dann zur nächsten Spalte.
+// Ohne follow (Pfeiltasten) frei in alle Richtungen.
 function moveCell(inp, dr, dc, follow) {
   let [r, c] = inp.dataset.cell.split(',').map(Number);
-  const R = state.rail.rows, C = state.rail.cols;
-  const zz = follow && dr === 0 && opt('zigzag') && state.rail.zz, pat = zz ? railPattern(C, R) : null;
-  do {
-    r += dr; c += dc;
-    if (c >= C) { c = 0; r++; } if (c < 0) { c = C - 1; r--; }
-    if (r < 0 || r >= R) return;
-  } while (zz && pat[c] !== r);
+  const R = skyK(), C = skyCols();
+  if (follow) {
+    const i = c * R + r + (dc || dr);
+    if (i < 0) return;
+    r = i % R; c = Math.floor(i / R);
+  } else { r += dr; c += dc; }
+  if (r < 0 || r >= R || c < 0 || c >= C) return;
   const n = document.querySelector(`[data-cell="${r},${c}"]`); if (n) { n.focus(); n.select(); }
   return n;
 }
 // Text ab einem Feld eintragen (Leerzeichen und Satzzeichen werden übergangen)
 function fillCells(start, text) {
-  const key = state.rail.rows + 'x' + state.rail.cols, cells = state.rail.cells[key] || (state.rail.cells[key] = {});
+  const key = 'k' + skyK(), cells = state.rail.cells[key] || (state.rail.cells[key] = {});
   let cur = start;
   for (const ch of String(text).toUpperCase().replace(/[^A-Z]/g, '')) {
     if (!cur) break;
