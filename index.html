@@ -347,8 +347,11 @@ li.now b{color:var(--warn)}
 .preview{font:15px/1.9 var(--mono);letter-spacing:1px;background:#050b10;border:1px solid var(--line);border-radius:8px;padding:14px;word-break:break-word}
 .preview .k{color:var(--acc);font-weight:700}
 .preview .u{color:#56697a}
-.freq{display:grid;grid-template-columns:1fr 1fr;gap:20px}
-.fq-row{display:grid;grid-template-columns:22px 1fr 70px;gap:8px;align-items:center;font:12px var(--mono);margin:2px 0}
+.freq{display:flex;flex-direction:column}
+.fq-pair{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:center}
+.fq-pair:not(.fq-head):nth-child(odd){background:rgba(255,255,255,.03)}
+.fq-head{margin-bottom:4px}
+.fq-row{display:grid;grid-template-columns:22px 1fr 82px;gap:8px;align-items:center;font:12px var(--mono);margin:2px 0}
 .fq-row .fb{height:12px;background:var(--acc2);border-radius:2px}
 .fq-row.de .fb{background:#7bd88f}
 .fq-row b{font-size:13px}
@@ -419,7 +422,7 @@ li.now b{color:var(--warn)}
   .ex-tree{display:none}
   .mail{grid-template-columns:1fr;grid-template-rows:auto 1fr}
   .mail-list{max-height:35vh;border-right:none;border-bottom:1px solid var(--line)}
-  .freq{grid-template-columns:1fr}
+  .fq-pair{gap:10px} .fq-row{grid-template-columns:16px 1fr 64px;gap:4px;font-size:11px}
   .sub-grid{grid-template-columns:repeat(7,1fr)}
   .hud-l small{display:none}
   .whiteboard .wb-main{font-size:20px;max-width:100%}
@@ -439,10 +442,6 @@ li.now b{color:var(--warn)}
   #printout .sign div{flex:1;border-top:1px solid #000;padding-top:4px;font-size:9.5pt}
 }
 </style>
-<link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#060a0e">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
 </head>
 <body>
 
@@ -576,15 +575,13 @@ function storyTime(minBefore9) {
 function briefingText() {
   return `Montag, ${storyTime(state.duration)} Uhr. Höchste Alarmstufe.
 
-Heute Nacht um 3:12 Uhr haben Unbekannte die Leitwarte der Stadtwerke Lindenau lahmgelegt. Seitdem kann niemand mehr das Strom- und Wassernetz steuern. Die Stadt hängt am Notstrom – und der reicht nur noch etwa ${state.duration} Minuten.
+Heute Nacht um 3:12 Uhr haben Unbekannte die Leitwarte der Stadtwerke Lindenau lahmgelegt. Die Stadt hängt am Notstrom – und der reicht nur noch ${state.duration} Minuten. Danach: Blackout.
 
-Ist er erschöpft, gehen in ganz Lindenau die Lichter aus: Die Pumpen der Wasserversorgung stehen still, die Notstromaggregate der Krankenhäuser laufen leer, Ampeln und Mobilfunk fallen aus.
+Den Code für das Backup kennt nur der Administrator. Er sitzt im Flugzeug und hat nur einen Notfallzettel hinterlassen. Verschlüsselt.
 
-Es gibt ein Backup der Leitwarte. Den Code zur Wiederherstellung kennt nur der Administrator – und der sitzt im Flugzeug nach Kanada, nicht erreichbar. Er hat einen Notfallzettel hinterlassen. Verschlüsselt.
+Euer Auftrag: Sichert die Spuren der Angreifer, knackt den Notfallzettel und bringt die Leitwarte vor 9:00 Uhr zurück ans Netz.
 
-Euer Auftrag: Sichert die Spuren der Angreifer, durchsucht die Unterlagen des Administrators, knackt den Notfallzettel und bringt die Leitwarte zurück ans Netz – bevor um 9:00 Uhr der Notstrom versiegt.
-
-Jede Minute zählt. Die Uhr läuft.`;
+Die Uhr läuft.`;
 }
 
 /* ================= Symbole ================= */
@@ -641,28 +638,26 @@ const MAILS = [
   { id: 'm1', from: 'Jonas Brandt · Bereitschaftsdienst CERT Nord', before: 78, subject: 'Asservate für euren Einsatz – bitte zuerst lesen!', body:
 `Moin zusammen,
 
-ich war heute Nacht ab 4 Uhr bei den Stadtwerken und habe gesichert, was ging. Die Festplatten vom Buchhaltungsrechner und vom Serverraum-NAS habe ich auf eure Workstation gespiegelt – ihr findet sie unter „Dieser PC“.
+ich habe heute Nacht bei den Stadtwerken alles gesichert. Die Festplatten findet ihr am Computer unter „Dieser PC“.
 
-Alles, was ich ausgedruckt oder mitgenommen habe, liegt bei euch im Büro. Weil das Büro nachts nicht abgeschlossen ist, habe ich die beiden Startmappen weggeräumt:
+Holt euch zuerst die beiden Startmappen, darin steht alles für den Anfang:
 
-  •  Startmappe A (Buchhaltungsrechner) – in den Rollcontainer unter dem Schreibtisch
-  •  Startmappe B (Serverraum) – in den Aktenschrank
+  •  Startmappe A (Buchhaltungsrechner) – im Rollcontainer unter dem Schreibtisch
+  •  Startmappe B (Serverraum) – im Aktenschrank
 
-Sucht euch die Mappen zuerst raus, da steht alles drin, was ihr für den Anfang braucht. Das Whiteboard aus dem Serverraum hängt an der Wand, den Notfallzettel vom Admin habe ich an den Monitor geklebt.
+Das Whiteboard aus dem Serverraum hängt an der Wand, der Notfallzettel vom Admin klebt am Monitor.
 
-Ich lege mich jetzt hin. Viel Erfolg!
+Viel Erfolg!
 Jonas` },
   { id: 'm2', from: 'Dr. M. Kessler · Krisenstab Stadtwerke Lindenau', before: 29, subject: 'DRINGEND: Notstrom reicht nur bis 9:00 Uhr', body:
 `Guten Morgen CERT Nord,
 
-die Lage ist ernst. Seit dem Ausfall der Leitwarte läuft Lindenau auf Notstrom. Nach unseren Berechnungen ist die Reserve gegen 9:00 Uhr erschöpft. Danach droht ein stadtweiter Blackout – mit allen Folgen für Wasserversorgung, Krankenhäuser und Verkehr.
+Lindenau läuft auf Notstrom. Um 9:00 Uhr ist die Reserve erschöpft, dann droht ein stadtweiter Blackout.
 
 Wir brauchen von euch:
 
-  1. die Wiederherstellung der Leitwarte aus dem Backup – so schnell wie möglich,
+  1. die Wiederherstellung der Leitwarte aus dem Backup,
   2. danach einen kurzen Vorfallbericht: Wie sind die Angreifer vorgegangen, und warum haben die Verschlüsselungen so wenig geschützt?
-
-Ich melde mich mit Lageberichten.
 
 Dr. M. Kessler
 Leitung Krisenstab` }
@@ -672,31 +667,23 @@ Leitung Krisenstab` }
 const ESCALATIONS = [
   { at: 30, id: 'e30', flicker: false, banner: 'Notstromreserve bei 50 % · Wasserwerk Nord im Handbetrieb',
     from: 'Leitstelle Stadtwerke Lindenau', subject: 'Lagemeldung: Notstrom bei 50 %', body:
-`Lagemeldung an CERT Nord:
-
-Die Notstromreserve ist auf 50 % gefallen. Das Wasserwerk Nord läuft nur noch im Handbetrieb, in den oberen Stockwerken der Hochhäuser sinkt bereits der Wasserdruck.
-
-Wir versorgen vorrangig das Klinikum, die Feuerwehr und die Pumpwerke. Alles andere schalten wir nach und nach ab.
+`Die Notstromreserve ist auf 50 % gefallen. Das Wasserwerk Nord läuft nur noch im Handbetrieb.
 
 Wie weit seid ihr mit der Wiederherstellung?
 
 Leitstelle Stadtwerke Lindenau` },
   { at: 15, id: 'e15', flicker: true, banner: 'Spannungseinbruch · Ampeln in der Innenstadt ausgefallen, Straßenbahnen stehen',
     from: 'Verkehrsleitzentrale Lindenau', subject: 'Ampeln und Straßenbahn ausgefallen', body:
-`An CERT Nord,
+`Um Strom zu sparen, haben wir die Ampeln in der Innenstadt abgeschaltet, die Straßenbahnen stehen still. Das ganze Netz schwankt bereits.
 
-um Strom zu sparen, mussten wir soeben die Ampeln in der Innenstadt abschalten. Auch die Straßenbahnen stehen still, die Fahrgäste steigen gerade aus. Die Polizei regelt an den großen Kreuzungen den Verkehr von Hand.
-
-Ihr habt es eben vermutlich selbst gemerkt: Das ganze Netz schwankt bereits.
-
-Lange können wir so nicht weitermachen. Bitte beeilt euch!
+Bitte beeilt euch!
 
 Verkehrsleitzentrale Lindenau` },
   { at: 5, id: 'e5', flicker: true, alarm: true, banner: 'LETZTE WARNUNG · Notstrom bei 5 % · Blackout in 5 Minuten',
     from: 'Dr. M. Kessler · Krisenstab Stadtwerke Lindenau', subject: 'LETZTE WARNUNG – Blackout in 5 Minuten', body:
 `LETZTE WARNUNG.
 
-Die Notstromreserve liegt bei 5 %. In fünf Minuten müssen wir ganze Stadtteile vom Netz nehmen. Dann fallen Wasserversorgung und Mobilfunk aus, und die Krankenhäuser müssen sich mit ihren eigenen Notstromaggregaten behelfen.
+Notstrom bei 5 %. In fünf Minuten fallen ganze Stadtteile aus.
 
 Wenn ihr den Code habt: Stellt die Leitwarte JETZT wieder her.
 
@@ -715,7 +702,10 @@ const WIKI = {
     <p>In der IT schreibt man dafür oft <b>ROT</b> und die Zahl, etwa <b>ROT3</b>: Aus A wird D, aus B wird E und aus HALLO wird KDOOR.</p>
     <pre>Klar:   A B C D E F G H I J K L M N O P Q R S T U V W X Y Z
 ROT3:   D E F G H I J K L M N O P Q R S T U V W X Y Z A B C</pre>
-    <p>Wer den Schlüssel kennt, schiebt zum Entschlüsseln einfach zurück.</p>` },
+    <p><b>Entschlüsseln</b> heißt, die Verschlüsselung <b>rückgängig</b> zu machen. Wurde beim Verschlüsseln jeder Buchstabe um 3 nach vorne geschoben, schiebt man ihn beim Entschlüsseln um 3 wieder zurück:</p>
+    <pre>Verschlüsseln:  HALLO  →  jeden Buchstaben 3 vor     →  KDOOR
+Entschlüsseln:  KDOOR  →  jeden Buchstaben 3 zurück  →  HALLO</pre>
+    <p>Man braucht also denselben Schlüssel, nur in die andere Richtung. Auf der Caesar-Scheibe sucht man den Geheimbuchstaben auf dem inneren Ring und liest außen den Klartext ab.</p>` },
   2: { title: 'Transposition: Die Skytale', html: `
     <p>Bei einer <b>Transposition</b> bleiben alle Buchstaben erhalten, nur ihre <b>Reihenfolge</b> ändert sich.</p>
     <p>Schon die Spartaner nutzten dafür die <b>Skytale</b>: Man wickelt ein Band schraubenförmig um einen Stab und schreibt die Nachricht längs des Stabs. Abgewickelt stehen die Buchstaben durcheinander auf dem Band.</p>
@@ -802,17 +792,19 @@ function freshState() {
     settings: { level: 'mittel', simpleGfx: false },
     closed: false, tutorialDone: false, tasksOpen: true, stamps: {}, syncCode: null,
     log: [], solvedAt: {}, wrong: {}, assisted: {},
+    nudge: { mark: -1, n: 0 },   // Hinweis-Erinnerung (nur auf diesem Gerät)
     muted: false
   };
 }
 
-// Schwierigkeitsstufen, die die Lehrkraft im Lehrkraft-Modus wählt
+// Werkzeug-Schalter im Lehrkraft-Modus. Die Abstufung für die Gruppen leisten die gestuften Hinweise.
+// Schlüssel 'mittel'/'schwer' bleiben aus älteren Spielständen erhalten; ein altes 'leicht' gilt als 'mittel'.
 const LEVELS = {
-  leicht: { label: 'Leicht',  autoCount: true,  substCounts: true,  skyPreview: true,  caesarPreview: true,  desc: 'Häufigkeitszähler zählt automatisch, Zuordnungstabelle zeigt Anzahlen, Caesar-Werkzeug und Skytale zeigen den Text zur gewählten Einstellung.' },
-  mittel: { label: 'Mittel',  autoCount: true,  substCounts: true,  skyPreview: true,  caesarPreview: true,  desc: 'Wie Leicht: automatisches Zählen und Textvorschau im Caesar-Werkzeug und an der Skytale. (Standard)' },
-  schwer: { label: 'Schwer',  autoCount: false, substCounts: false, skyPreview: false, caesarPreview: false, desc: 'Die Gruppe zählt die Buchstaben in Rätsel 4 selbst, schiebt im Caesar-Werkzeug jeden Buchstaben selbst zurück und wickelt die Skytale selbst auf (leeres Raster).' }
+  mittel: { label: 'Werkzeuge rechnen mit', autoCount: true,  substCounts: true,  skyPreview: true,  caesarPreview: true,  desc: 'Standard: Der Häufigkeitszähler zählt automatisch, die Zuordnungstabelle zeigt Anzahlen, Caesar-Werkzeug und Skytale zeigen den Text zur gewählten Einstellung.' },
+  schwer: { label: 'Von Hand',              autoCount: false, substCounts: false, skyPreview: false, caesarPreview: false, desc: 'Für sehr starke Gruppen oder zum Üben der Verfahren: Die Gruppe zählt die Buchstaben in Rätsel 4 selbst, schiebt im Caesar-Werkzeug jeden Buchstaben selbst zurück und füllt die Skytale selbst aus (leeres Raster).' }
 };
-const opt = k => (LEVELS[state.settings.level] || LEVELS.mittel)[k];
+const levelKey = () => LEVELS[state.settings.level] ? state.settings.level : 'mittel';
+const opt = k => LEVELS[levelKey()][k];
 let state = load();
 
 function load() {
@@ -847,7 +839,7 @@ function mergeShared(r) {
   lww('team', () => { s.team = r.team; s.members = r.members || ''; });
   lww('duration', () => { s.duration = r.duration; });
   lww('timer', () => { s.pausedAt = r.pausedAt || null; s.pausedTotal = r.pausedTotal || 0; });
-  lww('settings', () => { if (r.settings && LEVELS[r.settings.level]) s.settings.level = r.settings.level; });
+  lww('settings', () => { if (r.settings && r.settings.level) s.settings.level = LEVELS[r.settings.level] ? r.settings.level : 'mittel'; });
   if (r.startedAt && (!s.startedAt || r.startedAt < s.startedAt)) s.startedAt = r.startedAt;
   if (r.finishedAt && (!s.finishedAt || r.finishedAt < s.finishedAt)) s.finishedAt = r.finishedAt;
   ['unlocked', 'found', 'seen', 'wiki', 'mailRead', 'assisted'].forEach(k => { for (const x in (r[k] || {})) if (r[k][x]) s[k][x] = r[k][x]; });
@@ -1069,11 +1061,12 @@ function startHum() {
 function stopHum() { if (!hum) return; try { hum.src.stop(); hum.o.stop(); } catch (e) {} hum = null; }
 
 /* ================= Toasts & Modals ================= */
-function toast(msg, type = '') {
+function toast(msg, type = '', ms = 4500) {
   const t = document.createElement('div');
   t.className = 'toast ' + type; t.innerHTML = msg;
   $('#toasts').appendChild(t);
-  setTimeout(() => t.remove(), 4500);
+  if (ms > 4500) t.addEventListener('click', () => t.remove());   // lange Meldungen lassen sich wegklicken
+  setTimeout(() => t.remove(), ms);
 }
 function showModal(html, cls = '') {
   const o = $('#overlay');
@@ -1406,7 +1399,7 @@ const TOOL_RENDER = {
       <div class="box"><h4>Zusatz (optional)</h4>${state.seen.spiegel ? akteField('group') : '<p class="dim">Vielleicht haben die Angreifer irgendwo noch etwas hinterlassen …</p>'}</div>`;
   },
   hints() {
-    let h = `<p class="tool-intro">Hinweise kommen nacheinander. Es wird mitgezählt, wie viele ihr nutzt – versucht es zuerst selbst!</p>`;
+    let h = `<p class="tool-intro">Hinweise kommen nacheinander: erst ein kleiner Denkanstoß, zuletzt fast die Lösung. Versucht es zuerst selbst und nehmt einen Hinweis, wenn ihr festhängt. Es wird mitgezählt, wie viele ihr nutzt.</p>`;
     if (state.joker.available && !state.joker.used) h += `<div class="joker">★ Joker verfügbar: Euer nächster Hinweis wird nicht gezählt.</div>`;
     for (const p in PUZZLES) {
       const P = PUZZLES[p], av = P.avail(), n = state.hints[p] || 0, sol = P.solved();
@@ -1449,7 +1442,8 @@ const TOOL_RENDER = {
   subst() {
     const s = state.subst; fixSrc(s);
     let cells = '';
-    for (const L of AZ) cells += `<div class="sub-cell"><span>${L}</span><input data-sub="${L}" maxlength="1"><small data-subn="${L}"></small></div>`;
+    // maxlength 2: ein Buchstabe in ein volles Kästchen ersetzt den alten (der Handler behält nur den letzten)
+    for (const L of AZ) cells += `<div class="sub-cell"><span>${L}</span><input data-sub="${L}" maxlength="2" autocomplete="off"><small data-subn="${L}"></small></div>`;
     return `${wikiLinks(4)}<p class="tool-intro">Tragt unter jedem Geheimbuchstaben ein, für welchen Klartextbuchstaben er steht. Unten seht ihr sofort das Ergebnis: <span class="ok-c">grün</span> = schon zugeordnet.${opt('substCounts') ? ' Die kleine Zahl zeigt, wie oft der Buchstabe vorkommt.' : ''}</p>
       <div class="row" style="align-items:center"><span class="dim mono">Text:</span><select data-subsrc>${srcOptions(s.src)}</select><button class="btn ghost" data-action="substClear">Zuordnung leeren</button></div>
       <textarea data-subcustom rows="3" class="${s.src === 'custom' ? '' : 'hidden'}" style="margin-top:8px" placeholder="Geheimtext hier einfügen">${esc(s.custom)}</textarea>
@@ -1482,7 +1476,7 @@ const TOOL_RENDER = {
   }
 };
 
-// Stab mit aufgewickeltem Band: Vorschau (Leicht/Mittel) oder leeres Raster zum Selbsteintragen (Schwer)
+// Stab mit aufgewickeltem Band: Vorschau (Werkzeuge rechnen mit) oder leeres Raster zum Selbsteintragen (von Hand)
 function skyBox() {
   const k = skyK(), C = skyCols(), letters = skyLetters(), prev = opt('skyPreview'), cells = state.rail.cells['k' + k] || {};
   let g = `<div class="scroll-x"><div class="sky-rod"><div class="sky-grid" style="grid-template-columns:auto repeat(${C},26px)">`;
@@ -1579,11 +1573,16 @@ function updateFreq() {
   let mine = Object.entries(counts), de = Object.entries(DE_FREQ);
   if (f.sort === 'count') mine.sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
   else de.sort((a, b) => a[0].localeCompare(b[0]));
-  const max = Math.max(...mine.map(m => m[1])), dmax = 17.4;
+  // Beide Seiten in Prozent und mit demselben Maßstab, damit gleich lange Balken gleich häufig bedeuten.
+  // Jede Zeile stellt den n-häufigsten Geheimtextbuchstaben neben den n-häufigsten Buchstaben im Deutschen.
+  const share = n => n / total * 100;
+  const smax = Math.max(...mine.map(([, n]) => share(n)), ...de.map(([, v]) => v));
   const pct = v => (v).toFixed(1).replace('.', ',') + ' %';
   out.innerHTML = `<div class="dim mono" style="margin-bottom:8px">${total} Buchstaben ${manual ? 'von euch eingetragen' : 'gezählt'}</div><div class="freq">
-    <div><div class="dim mono" style="margin-bottom:4px">Euer Text</div>${mine.map(([c, n]) => `<div class="fq-row"><b>${c}</b><div class="fb" style="width:${max ? n / max * 100 : 0}%"></div><span>${n} · ${pct(n / total * 100)}</span></div>`).join('')}</div>
-    <div><div class="dim mono" style="margin-bottom:4px">Deutsch (Durchschnitt)</div>${de.map(([c, v]) => `<div class="fq-row de"><b>${c}</b><div class="fb" style="width:${v / dmax * 100}%"></div><span>${pct(v)}</span></div>`).join('')}</div></div>`;
+    <div class="fq-pair fq-head"><div class="dim mono">Geheimtext (euer Text)</div><div class="dim mono">Klartext: Deutsch (Durchschnitt)</div></div>
+    ${mine.map(([c, n], i) => { const [dc, dv] = de[i];
+      return `<div class="fq-pair"><div class="fq-row"><b>${c}</b><div class="fb" style="width:${share(n) / smax * 100}%"></div><span>${n} · ${pct(share(n))}</span></div>`
+        + `<div class="fq-row de"><b>${dc}</b><div class="fb" style="width:${dv / smax * 100}%"></div><span>${pct(dv)}</span></div></div>`; }).join('')}</div>`;
 }
 
 /* ================= Physische Asservate (Nahansicht) ================= */
@@ -2211,17 +2210,17 @@ const fileBase = () => {
 // Eine Zeile pro Gruppe: Zeiten, Hinweise, Fehlversuche und Lehrkraft-Hilfe je Rätsel
 function summaryRows() {
   const start = state.startedAt ? new Date(state.startedAt) : null;
-  const head = ['Team', 'Mitglieder', 'Datum', 'Startzeit', 'Spielzeit (min)', 'Schwierigkeit', 'Gesamtzeit (s)', 'Gesamtzeit (mm:ss)', 'Rechtzeitig fertig', 'Fall abgeschlossen'];
+  const head = ['Team', 'Mitglieder', 'Datum', 'Startzeit', 'Spielzeit (min)', 'Werkzeuge', 'Gesamtzeit (s)', 'Gesamtzeit (mm:ss)', 'Rechtzeitig fertig', 'Fall abgeschlossen'];
   const row = [state.team, state.members, start ? start.toLocaleDateString('de-DE') : '', start ? start.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) : '',
-    state.duration, LEVELS[state.settings.level].label, state.finishedAt ? secs(elapsedMs()) : '', state.finishedAt ? mmss(elapsedMs()) : '',
+    state.duration, LEVELS[levelKey()].label, state.finishedAt ? secs(elapsedMs()) : '', state.finishedAt ? mmss(elapsedMs()) : '',
     state.finishedAt ? (elapsedMs() <= state.duration * 60000 ? 'ja' : 'nein') : 'nicht fertig', state.closed ? 'ja' : 'nein'];
   for (const p in PUZZLES) {
     head.push(`${SHORT[p]} gelöst nach (s)`, `${SHORT[p]} Hinweise`, `${SHORT[p]} Fehlversuche`, `${SHORT[p]} Lehrkraft-Hilfe`);
     row.push(secs(state.solvedAt[p]), hintsCounted(p), wrongCount(p), state.assisted[p] ? 'ja' : 'nein');
   }
   const filled = Object.values(state.report.table || {}).filter(v => String(v).trim()).length;
-  head.push('Hinweise gesamt', 'Joker eingelöst', 'Tätergruppe erkannt', ...REPORT_Q.map((_, i) => `Bericht Frage ${i + 1}`), 'Sicherungstabelle ausgefüllt (von 15)');
-  row.push(hintsCounted(), state.joker.used ? 'ja' : 'nein', akteOk('group') ? 'ja' : 'nein', ...REPORT_Q.map(([k]) => state.report[k] || ''), filled);
+  head.push('Hinweise gesamt', 'Hinweis-Erinnerungen', 'Joker eingelöst', 'Tätergruppe erkannt', ...REPORT_Q.map((_, i) => `Bericht Frage ${i + 1}`), 'Sicherungstabelle ausgefüllt (von 15)');
+  row.push(hintsCounted(), state.log.filter(e => e.type === 'Hinweis-Erinnerung').length, state.joker.used ? 'ja' : 'nein', akteOk('group') ? 'ja' : 'nein', ...REPORT_Q.map(([k]) => state.report[k] || ''), filled);
   return [head, row];
 }
 // Zeitlicher Verlauf: jedes Ereignis eine Zeile
@@ -2256,9 +2255,8 @@ function unlock(key) {
     state.finishedAt = Date.now();
     SFX.success();
     showModal(`<div class="dim mono">wiederherstellung.exe</div><div class="big ok-c">LEITWARTE ONLINE</div>
-      <p>${remainingMs() > 0 ? '<b>Blackout abgewendet!</b> ' : ''}Strom- und Wassernetz sind wieder steuerbar. Benötigte Zeit: <b>${fmt(elapsedMs())}</b></p>
-      <p>Schaut mal aus dem Fenster: In Lindenau gehen die Lichter wieder an.</p>
-      <p>Der Krisenstab wartet auf euren <b>Vorfallbericht</b>. Erst wenn die Teamleitung ihn annimmt, ist der Fall abgeschlossen.</p>
+      <p>${remainingMs() > 0 ? '<b>Blackout abgewendet!</b> ' : ''}Benötigte Zeit: <b>${fmt(elapsedMs())}</b>. In Lindenau gehen die Lichter wieder an.</p>
+      <p>Jetzt fehlt noch euer <b>Vorfallbericht</b> für den Krisenstab.</p>
       <div class="modal-actions"><button class="btn ghost" data-action="lookOutside">Aus dem Fenster schauen</button><button class="btn" data-action="openReport">Vorfallbericht schreiben</button></div>`, 'success');
   }
   save(); redraw3D();
@@ -2342,11 +2340,11 @@ function toggleTaskPop(force) {
 
 /* ---------- Einführung in die Bedienung ---------- */
 const TOUR = [
-  ['🖱️', 'Umsehen', 'Haltet die Maustaste gedrückt und zieht, um euch im Büro umzusehen – nach links, rechts, oben und unten. Nicht alles liegt direkt vor euch!'],
-  ['✨', 'Gegenstände untersuchen', 'Fahrt mit der Maus über Gegenstände. Was hell aufleuchtet und einen Namen zeigt, könnt ihr anklicken und aus der Nähe ansehen.'],
-  ['💻', 'Am Computer arbeiten', 'Klickt auf den Bildschirm, um euch an den Computer zu setzen. Dort findet ihr E-Mails, Dateien, Werkzeuge, die Hinweise und die Ermittlungsakte. Ein Klick auf ein Symbol öffnet es.'],
-  ['↩️', 'Zurück ins Büro', 'Mit „Zurück“, „Aufstehen“ oder der Esc-Taste kommt ihr jederzeit zurück ins Büro.'],
-  ['📋', 'Nächste Schritte', 'Oben links (und am Computer unten in der Taskleiste) seht ihr, was als Nächstes zu tun ist. Oben rechts läuft der Countdown. Wenn ihr feststeckt, gibt es am Computer Hinweise – sie werden aber mitgezählt.']
+  ['🖱️', 'Umsehen', 'Maustaste gedrückt halten und ziehen, um euch umzusehen. Nicht alles liegt direkt vor euch!'],
+  ['✨', 'Gegenstände untersuchen', 'Was unter der Maus aufleuchtet, könnt ihr anklicken und aus der Nähe ansehen.'],
+  ['💻', 'Am Computer arbeiten', 'Klickt auf den Bildschirm. Dort findet ihr E-Mails, Dateien, Werkzeuge, Hinweise und die Ermittlungsakte.'],
+  ['↩️', 'Zurück ins Büro', 'Mit „Zurück“, „Aufstehen“ oder der Esc-Taste.'],
+  ['📋', 'Nächste Schritte', 'Oben links steht, was als Nächstes zu tun ist, oben rechts läuft der Countdown. Wenn ihr feststeckt, helfen die Hinweise am Computer.']
 ];
 let tourStep = 0;
 function showTour(step = 0) {
@@ -2376,16 +2374,38 @@ function tick() {
     const due = ESCALATIONS.filter(e => !state.events[e.id] && state.duration > e.at && rem <= e.at * 60000 && rem > 0);
     due.slice(0, -1).forEach(e => { state.events[e.id] = true; logEv('Lagemeldung', `${e.at} min vor Ende (ohne Anzeige nachgeholt): ${e.banner}`, { id: 'evt-' + e.id }); });
     if (due.length) escalate(due[due.length - 1]);
+    nudgeHints();
   }
   $('#danger').classList.toggle('hidden', !(live && Date.now() < (G.dangerUntil || 0)));
   // Blackout-Meldung erst zeigen, wenn kein anderes Fenster (z. B. Lehrkraft-Modus) offen ist
   if (rem <= 0 && live && !state.timeoutShown && $('#overlay').classList.contains('hidden')) {
     state.timeoutShown = true; logEv('Blackout', 'Spielzeit abgelaufen', { id: 'blackout' }); SFX.alarm(); flicker(4000);
-    showModal(`<div class="big bad-c">9:00 UHR · BLACKOUT</div><p>Der Notstrom ist erschöpft. In ganz Lindenau gehen die Lichter aus, die Wasserpumpen stehen still, und die Krankenhäuser laufen auf ihren letzten Reserven.</p>
-      <p>Noch ist es nicht zu spät: Mit dem Backup lässt sich die Leitwarte weiterhin hochfahren.</p>
+    showModal(`<div class="big bad-c">9:00 UHR · BLACKOUT</div><p>Der Notstrom ist erschöpft, in Lindenau gehen die Lichter aus. Mit dem Backup lässt sich die Leitwarte aber noch hochfahren.</p>
       <p class="dim">Ihr dürft weiterarbeiten. Die überzogene Zeit wird mitgezählt.</p>
       <div class="modal-actions"><button class="btn" data-action="closeModal">Weiter ermitteln</button></div>`, 'alert');
   }
+}
+// Erinnerung an die Hinweise, wenn eine Gruppe 10 bzw. 20 Minuten lang kein Rätsel gelöst und keinen Hinweis genommen hat.
+// Viele Gruppen scheuen Hinweise, weil sie gezählt werden; die Erinnerung senkt die Hemmschwelle.
+const NUDGE_MIN = 10, NUDGE_MAX = 2;
+function nudgeHints() {
+  const mark = Math.max(0, ...Object.values(state.solvedAt).filter(v => v != null), ...state.hintLog.map(h => h.t || 0));
+  const nd = state.nudge || (state.nudge = { mark: -1, n: 0 });
+  if (nd.mark !== mark) { nd.mark = mark; nd.n = 0; }
+  if (nd.n >= NUDGE_MAX || elapsedMs() - mark < (nd.n + 1) * NUDGE_MIN * 60000) return;
+  // nur Pflichträtsel, die gerade bearbeitet werden können und noch Hinweise übrig haben
+  let open = Object.keys(PUZZLES).filter(p => p !== 'zusatz' && PUZZLES[p].avail() && !PUZZLES[p].solved() && (state.hints[p] || 0) < PUZZLES[p].hints.length);
+  // Vor den Startmappen nur den Einstieg nennen; R5 erst, wenn R1–R4 erledigt sind
+  if (open.includes('mappen') && !PUZZLES.mappen.solved()) open = ['mappen'];
+  else if (open.some(p => p !== 'r5')) open = open.filter(p => p !== 'r5');
+  if (!open.length) return;
+  nd.n++;
+  const names = open.map(p => SHORT[p]).join(', ').replace(/, ([^,]*)$/, ' und $1');
+  toast(`💡 <b>Ihr kommt gerade nicht weiter?</b><br>Im Fenster „Hinweise“ gibt es zu ${names} einen ersten kleinen Denkanstoß. Hinweise zu nutzen ist ausdrücklich erlaubt.`
+    + (monitorOpen() ? `<br><button class="btn" style="margin-top:8px" data-action="smOpen" data-target="hints">Hinweise öffnen</button>` : '<br>Setzt euch dazu an den Computer.'), 'warn', 30000);
+  SFX.hint();
+  logEv('Hinweis-Erinnerung', `${nd.n * NUDGE_MIN} min ohne Fortschritt (offen: ${names})`, { id: `nudge-${Math.round(mark / 1000)}-${nd.n}` });
+  save();
 }
 // Eine Eskalationsstufe auslösen: Mail, Lagemeldung oben, ggf. Flackern und Alarm
 function escalate(e) {
@@ -2467,7 +2487,7 @@ function showFinal() {
     <div class="fin-shield">${ICON('shield')}</div>
     <div class="dim mono">CERT NORD · Fall Stadtwerke Lindenau</div>
     <h1>FALL ABGESCHLOSSEN</h1>
-    <p class="fin-lead">${inTime ? 'Blackout abgewendet! Die Leitwarte ist rechtzeitig wieder am Netz, und in Lindenau brennt wieder überall Licht.' : 'Die Leitwarte ist wieder am Netz. Der Blackout ließ sich nicht ganz verhindern, aber dank euch ist Lindenau jetzt wieder versorgt.'}</p>
+    <p class="fin-lead">${inTime ? 'Blackout abgewendet! Die Leitwarte ist rechtzeitig wieder am Netz.' : 'Die Leitwarte ist wieder am Netz, Lindenau ist wieder versorgt.'}</p>
     <div class="rep-meta">
       ${stat('Team', esc(state.team))}
       ${stat('Benötigte Zeit', fmt(elapsedMs()) + ' von ' + state.duration + ':00')}
@@ -2476,7 +2496,7 @@ function showFinal() {
       ${stat('Tätergruppe', akteOk('group') ? 'Schattenteam' : 'unbekannt')}
     </div>
     <p>Legt euren ausgedruckten Vorfallbericht jetzt der Teamleitung vor.</p>
-    <div class="fin-teaser"><b>Eine Sache noch …</b><br>Kurz bevor ihr den Rechner herunterfahrt, blinkt im Log des Buchhaltungsrechners eine letzte Nachricht auf:
+    <div class="fin-teaser"><b>Eine Sache noch …</b><br>Im Log des Buchhaltungsrechners blinkt eine letzte Nachricht auf:
       <div class="cipher" style="margin:10px 0;text-align:center">DRI PLNNVM DRVWVI</div>
       <span class="dim">Fortsetzung folgt in der Qualifikationsphase.</span></div>
     <div class="modal-actions" style="justify-content:center"><button class="btn ghost" data-action="closeFinal">← Zurück zum Bericht</button><button class="btn" data-action="print">🖨 Bericht drucken</button></div>
@@ -2579,9 +2599,9 @@ function teacherPanel() {
     <div class="t-sec">Zeit</div><div class="t-row">
       <button class="btn warn" data-action="tPause" ${inGame && !state.finishedAt ? '' : 'disabled'}>${state.pausedAt ? '▶ Fortsetzen' : '❚❚ Pause'}</button>
       <button class="btn ghost" data-action="tTime" data-d="5">+5 min</button><button class="btn ghost" data-action="tTime" data-d="-5">−5 min</button></div>
-    <div class="t-sec">Schwierigkeit</div><div class="t-row">
-      ${Object.entries(LEVELS).map(([k, L]) => `<button class="btn ${state.settings.level === k ? '' : 'ghost'}" data-action="tLevel" data-level="${k}">${L.label}</button>`).join('')}</div>
-    <p class="dim" style="font-size:13px;margin:6px 0 0">${LEVELS[state.settings.level].desc}</p>
+    <div class="t-sec">Werkzeuge</div><div class="t-row">
+      <button class="btn ${levelKey() === 'mittel' ? '' : 'ghost'}" data-action="tLevel">${levelKey() === 'mittel' ? '✔ Werkzeuge rechnen mit' : 'Werkzeuge rechnen nicht mit (von Hand)'}</button></div>
+    <p class="dim" style="font-size:13px;margin:6px 0 0">${LEVELS[levelKey()].desc} Die Einstellung gilt für alle Geräte dieser Gruppe.</p>
     <div class="t-sec">Grafik</div><div class="t-row">
       <button class="btn ${state.settings.simpleGfx ? '' : 'ghost'}" data-action="tGfx">${state.settings.simpleGfx ? '✔ Einfache Grafik an' : 'Einfache Grafik aus'}</button></div>
     <p class="dim" style="font-size:13px;margin:6px 0 0">Für langsame Schulrechner: ohne Schatten und mit geringerer Auflösung. Die Einstellungen bleiben auf diesem Gerät gespeichert, auch beim Zurücksetzen.</p>
@@ -2679,7 +2699,7 @@ const ACTIONS = {
       downloadFile(`escape-room_alle-gruppen_${day}_verlauf.csv`, toCSV([parts[0][0], ...parts.flatMap(p => p.slice(1))]));
     }
   },
-  tLevel: el => { state.settings.level = el.dataset.level; stamp('settings'); save(); if (monitorOpen()) refreshWins(); teacherPanel(); },
+  tLevel: () => { state.settings.level = levelKey() === 'mittel' ? 'schwer' : 'mittel'; stamp('settings'); save(); if (monitorOpen()) refreshWins(); teacherPanel(); },
   tGfx: () => { state.settings.simpleGfx = !state.settings.simpleGfx; save(); applyGfx(); teacherPanel(); },
   closeCase: () => {
     const open = REPORT_Q.slice(0, 3).filter(([k]) => !String(state.report[k] || '').trim()).length;
@@ -2715,7 +2735,7 @@ const ACTIONS = {
   accept: () => {
     try { speechSynthesis.cancel(); } catch (e) {}
     clearInterval(bfTimer);
-    state.phase = 'desk'; if (!state.startedAt) { state.startedAt = Date.now(); logEv('Start', `Spielzeit ${state.duration} min, Schwierigkeit ${LEVELS[state.settings.level].label}`, { id: 'start' }); }
+    state.phase = 'desk'; if (!state.startedAt) { state.startedAt = Date.now(); logEv('Start', `Spielzeit ${state.duration} min, ${LEVELS[levelKey()].label}`, { id: 'start' }); }
     save(); showPhase(); SFX.unlock(); startHum();
     if (!state.tutorialDone) showTour(0);
   },
@@ -2860,7 +2880,8 @@ document.addEventListener('input', e => {
     const map = state.subst.maps[state.subst.src] || (state.subst.maps[state.subst.src] = {});
     t.value = t.value.toUpperCase().replace(/[^A-Z]/g, '').slice(-1);
     map[d.sub] = t.value; save(); updateSubst();
-    if (t.value) { const n = t.parentElement.nextElementSibling; if (n) n.querySelector('input').focus(); }
+    // kein automatisches Weiterspringen: die Gruppe klickt das nächste Kästchen selbst an
+    t.select();
   }
   else if (d.subcustom !== undefined) { state.subst.custom = t.value; save(); updateSubst(); }
   else if (d.tcustom) {
@@ -2912,6 +2933,10 @@ document.addEventListener('paste', e => {
   fillCells(t, (e.clipboardData || window.clipboardData).getData('text'));
 });
 
+// Zuordnungstabelle: Beim Anklicken eines Kästchens wird sein Inhalt markiert, damit ein neuer Buchstabe ihn ersetzt
+const selectSub = e => { if (e.target.matches && e.target.matches('[data-sub]')) setTimeout(() => e.target.select(), 0); };
+document.addEventListener('focusin', selectSub);
+document.addEventListener('mouseup', selectSub);
 document.addEventListener('keydown', e => {
   const t = e.target;
   if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'l') { e.preventDefault(); teacherPrompt(); return; }
@@ -2950,6 +2975,5 @@ if (state.syncCode && Sync.available()) {
 }
 showPhase();
 </script>
-<script>if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js');</script>
 </body>
 </html>
