@@ -442,6 +442,10 @@ li.now b{color:var(--warn)}
   #printout .sign div{flex:1;border-top:1px solid #000;padding-top:4px;font-size:9.5pt}
 }
 </style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#060a0e">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 </head>
 <body>
 
@@ -2975,5 +2979,6 @@ if (state.syncCode && Sync.available()) {
 }
 showPhase();
 </script>
+<script>if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js');</script>
 </body>
 </html>
