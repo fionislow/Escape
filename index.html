@@ -330,6 +330,11 @@ li.now b{color:var(--warn)}
 .sky-grid input:focus{outline:2px solid var(--acc)}
 .sky-k{font:700 22px var(--mono);color:var(--acc);min-width:34px;text-align:center}
 .sky-read{margin-top:12px}
+.sky3d{margin-top:10px;border:1px solid var(--line);border-radius:10px;background:radial-gradient(ellipse at 50% 40%,#1b2a38,#0a1219 75%);overflow:hidden}
+.sky3d canvas{display:block;width:100%;height:auto;cursor:grab;touch-action:none}
+.sky3d canvas:active{cursor:grabbing}
+.sky3d-bar{display:flex;align-items:center;gap:8px;padding:6px 10px;border-top:1px solid var(--line);font:12px var(--mono);color:var(--dim)}
+.sky3d-bar b{color:#ffb547}
 .dec-grid{display:flex;flex-wrap:wrap;gap:12px 16px;font-family:var(--mono);margin-top:8px}
 .dec-w{display:flex;gap:2px}
 .dec-c{display:flex;flex-direction:column;align-items:center;width:24px}
@@ -441,6 +446,10 @@ li.now b{color:var(--warn)}
   #printout .sign div{flex:1;border-top:1px solid #000;padding-top:4px;font-size:9.5pt}
 }
 </style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#060a0e">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 </head>
 <body>
 
@@ -1130,7 +1139,7 @@ const APPS = {
   akte:     { icon: 'akte', w: 600, h: 560, title: () => 'Ermittlungsakte', render: () => TOOL_RENDER.akte() },
   hints:    { icon: 'hint', w: 600, h: 560, title: () => 'Hinweise', render: () => TOOL_RENDER.hints() },
   notes:    { icon: 'notes', w: 520, h: 460, title: () => 'Notizblock', render: () => TOOL_RENDER.notes() },
-  rail:     { icon: 'rail', w: 860, h: 600, title: () => 'Skytale', render: () => TOOL_RENDER.rail() },
+  rail:     { icon: 'rail', w: 860, h: 640, title: () => 'Skytale', render: () => TOOL_RENDER.rail(), after: () => mountSky3D() },
   brute:    { icon: 'brute', w: 900, h: 640, title: bruteName, render: () => TOOL_RENDER.brute() },
   subst:    { icon: 'subst', w: 720, h: 560, title: () => 'Zuordnungstabelle A–Z', render: () => TOOL_RENDER.subst(), after: () => updateSubst() },
   freq:     { icon: 'freq', w: 700, h: 640, title: () => 'Häufigkeitszähler', render: () => TOOL_RENDER.freq(), after: () => updateFreq() }
@@ -1428,7 +1437,7 @@ const TOOL_RENDER = {
   rail() {
     const panel = textPanel('rail'), k = skyK(), prev = opt('skyPreview');
     return `${wikiLinks(2, 5)}<p class="tool-intro">${prev
-      ? 'Bei der Skytale ist ein Band um einen Stab gewickelt. Stellt ein, wie viele Buchstaben um den Stab herum passen (Stabdicke). Das Band wickelt sich dann auf, und ihr lest jede Seite des Stabs von links nach rechts. Bei der richtigen Stabdicke ergibt sich lesbares Deutsch.'
+      ? 'Bei der Skytale ist ein Band um einen Stab gewickelt. Stellt ein, wie viele Buchstaben um den Stab herum passen (Stabdicke). Das Band wickelt sich dann um den Stab. Dreht den Stab und lest jede Seite von links nach rechts – die vordere Seite ist gelb markiert. Bei der richtigen Stabdicke ergibt sich lesbares Deutsch.'
       : 'Wickelt das Band selbst auf: Stellt ein, wie viele Buchstaben um den Stab herum passen (Stabdicke), und tragt den Geheimtext Spalte für Spalte von oben nach unten ein – eine Spalte ist eine Umdrehung. Danach lest ihr jede Seite von links nach rechts. Leerzeichen werden übergangen, Einfügen mit Strg+V geht auch.'}</p>
       ${panel}
       <div class="row" style="align-items:center;margin-top:12px"><span class="dim mono">Buchstaben pro Umdrehung:</span>
@@ -1491,6 +1500,9 @@ const TOOL_RENDER = {
 // Stab mit aufgewickeltem Band: Vorschau (Werkzeuge rechnen mit) oder leeres Raster zum Selbsteintragen (von Hand)
 function skyBox() {
   const k = skyK(), C = skyCols(), letters = skyLetters(), prev = opt('skyPreview'), cells = state.rail.cells['k' + k] || {};
+  if (prev && sky3dOK()) return `<div class="sky3d" data-sky3d><div class="sky3d-bar"><button class="btn ghost" style="padding:2px 10px" data-action="skyTurn" data-d="-1" title="Stab drehen">▲</button>
+      <button class="btn ghost" style="padding:2px 10px" data-action="skyTurn" data-d="1" title="Stab drehen">▼</button>
+      <span>Vorne: <b data-skyfront>Seite 1</b> · Zum Drehen den Stab mit der Maus nach oben oder unten ziehen</span></div></div>` + skyReadHTML(letters, k);
   let g = `<div class="scroll-x"><div class="sky-rod"><div class="sky-grid" style="grid-template-columns:auto repeat(${C},26px)">`;
   for (let r = 0; r < k; r++) {
     g += `<div class="sky-lbl">Seite ${r + 1}</div>`;
@@ -1499,12 +1511,124 @@ function skyBox() {
   }
   g += '</div></div></div>';
   if (!prev) return g;
+  return g + skyReadHTML(letters, k);
+}
+function skyReadHTML(letters, k) {
   const read = letters.length ? skyRows(letters, k).join(' ') : '';
-  return g + `<div class="sky-read"><div class="dim mono" style="font-size:12px">Längs des Stabs gelesen (Seite 1, Seite 2, …):</div>
+  return `<div class="sky-read"><div class="dim mono" style="font-size:12px">Längs des Stabs gelesen (Seite 1, Seite 2, …):</div>
     <div class="cipher tool-text">${read ? esc(read) : '<span class="dim">Noch kein Text gewählt.</span>'}</div>
     <div class="row" style="margin-top:8px"><button class="btn ghost" data-action="copySky" ${read ? '' : 'disabled'}>📋 Text kopieren</button></div></div>`;
 }
-const updateSky = () => { const b = document.querySelector('[data-skybox]'); if (b) b.innerHTML = skyBox(); };
+const updateSky = () => { const b = document.querySelector('[data-skybox]'); if (b) { b.innerHTML = skyBox(); mountSky3D(); } };
+
+/* ---------- Skytale in 3D: Holzstab mit schraubenförmig gewickeltem Lederband ----------
+   Buchstabe i liegt in Umdrehung c = floor(i/k) auf Seite r = i % k. Jede Umdrehung rückt um eine Bandbreite weiter,
+   deshalb stehen alle Buchstaben einer Seite in einer Reihe längs des Stabs. Der Umfang wächst mit k (Stabdicke). */
+const SKY3D = { ok: null, phi: 0, target: 0, raf: 0 };
+function sky3dOK() {
+  if (SKY3D.ok === null) {
+    try { const c = document.createElement('canvas'); SKY3D.ok = !!(window.THREE && (c.getContext('webgl2') || c.getContext('webgl'))); } catch (e) { SKY3D.ok = false; }
+  }
+  return SKY3D.ok;
+}
+function sky3dAtlas() {
+  if (SKY3D.atlas) return SKY3D.atlas;
+  const W = 64, H = 72, c = document.createElement('canvas'); c.width = W * 26; c.height = H;
+  const g = c.getContext('2d');
+  for (let i = 0; i < 26; i++) {
+    const x = i * W, gr = g.createLinearGradient(x, 0, x + W, 0);
+    gr.addColorStop(0, '#b8925a'); gr.addColorStop(.12, '#e9d5a8'); gr.addColorStop(.88, '#e9d5a8'); gr.addColorStop(1, '#b8925a');
+    g.fillStyle = gr; g.fillRect(x, 0, W, H);
+    g.fillStyle = 'rgba(120,85,40,.12)'; for (let y = 3; y < H; y += 7) g.fillRect(x, y, W, 1);
+    g.fillStyle = '#2a1a08'; g.font = '700 50px Consolas,monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(AZ[i], x + W / 2, H / 2 + 2);
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  return (SKY3D.atlas = t);
+}
+function sky3dInit() {
+  if (SKY3D.renderer) return true;
+  try {
+    const r = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    r.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+    const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(26, 2, .1, 400);
+    scene.add(new THREE.AmbientLight(0xffffff, .75));
+    const dl = new THREE.DirectionalLight(0xffffff, 1.6); dl.position.set(-3, 5, 8); scene.add(dl);
+    Object.assign(SKY3D, { renderer: r, scene, cam });
+    const cv = r.domElement;
+    let drag = null;
+    cv.addEventListener('pointerdown', e => { drag = { y: e.clientY, phi: SKY3D.phi }; cv.setPointerCapture(e.pointerId); cancelAnimationFrame(SKY3D.raf); });
+    cv.addEventListener('pointermove', e => { if (!drag) return; SKY3D.phi = drag.phi + (e.clientY - drag.y) * .012; sky3dDraw(); });
+    const up = () => { if (!drag) return; drag = null; sky3dSnap(); };
+    cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+    return true;
+  } catch (e) { SKY3D.ok = false; return false; }
+}
+function sky3dBuild() {
+  const S = SKY3D, k = skyK(), letters = skyLetters(), N = Math.max(letters.length, 1), C = Math.ceil(N / k);
+  if (S.group) { S.scene.remove(S.group); S.group.traverse(o => { if (o.geometry) o.geometry.dispose(); }); }
+  const A = 1, w = 1.05, R = k * A / (2 * Math.PI) + .08, D = 2 * Math.PI / k, th0 = Math.PI / 2 - D / 2, len = C * w;
+  const group = new THREE.Group(), steps = 6, pos = [], nor = [], uv = [], idx = [];
+  // Band: je Buchstabe ein gebogenes Stück, Textur aus dem Buchstaben-Atlas (quer zum Band = Buchstabenbreite)
+  letters.forEach((L, i) => {
+    const c = Math.floor(i / k), r = i % k, a = AZ.indexOf(L), base = pos.length / 3;
+    for (let j = 0; j <= steps; j++) {
+      const f = (r + j / steps), th = th0 + f * D, x = c * w + f * w / k - len / 2;
+      const cy = Math.cos(th), sz = Math.sin(th);
+      for (const e of [0, 1]) {
+        pos.push(x + (e - .5) * w * .94, (R + .012) * cy, (R + .012) * sz); nor.push(0, cy, sz);
+        uv.push((a + e) / 26, 1 - j / steps);
+      }
+      if (j) { const q = base + (j - 1) * 2; idx.push(q, q + 1, q + 2, q + 1, q + 3, q + 2); }
+    }
+  });
+  const bg = new THREE.BufferGeometry();
+  bg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); bg.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  bg.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); bg.setIndex(idx);
+  group.add(new THREE.Mesh(bg, new THREE.MeshLambertMaterial({ map: sky3dAtlas(), side: THREE.DoubleSide })));
+  // Holzstab mit Endkappen
+  const wood = new THREE.MeshLambertMaterial({ color: 0x7a5530 }), rod = new THREE.Mesh(new THREE.CylinderGeometry(R - .02, R - .02, len + 1.4, 48), wood);
+  rod.rotation.z = Math.PI / 2; group.add(rod);
+  for (const sx of [-1, 1]) {
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(R + .12, R + .12, .18, 48), new THREE.MeshLambertMaterial({ color: 0x4a3018 }));
+    cap.rotation.z = Math.PI / 2; cap.position.x = sx * (len / 2 + .8); group.add(cap);
+  }
+  S.scene.add(group); S.group = group; S.k = k; S.D = D;
+  // Leselinie vorne (dreht sich nicht mit)
+  if (S.guide) { S.scene.remove(S.guide); S.guide.geometry.dispose(); }
+  S.guide = new THREE.Mesh(new THREE.PlaneGeometry(len + .6, A * .98), new THREE.MeshBasicMaterial({ color: 0xffb547, transparent: true, opacity: .16, depthTest: false }));
+  S.guide.position.set(0, 0, R + .3); S.scene.add(S.guide);
+  // Kamera so, dass der ganze Stab ins Bild passt
+  const W = len + 2.4, H = Math.max(2 * R + .8, 2.6), aspect = S.w / S.h, fov = S.cam.fov * Math.PI / 180;
+  S.cam.aspect = aspect; S.cam.position.set(0, 0, Math.max(H / 2, W / 2 / aspect) / Math.tan(fov / 2) + R); S.cam.lookAt(0, 0, 0); S.cam.updateProjectionMatrix();
+}
+function sky3dDraw() {
+  const S = SKY3D; if (!S.group) return;
+  S.group.rotation.x = S.phi;
+  S.renderer.render(S.scene, S.cam);
+  const k = S.k, front = ((Math.round(-S.phi / S.D) % k) + k) % k;
+  document.querySelectorAll('[data-skyfront]').forEach(e => { e.textContent = 'Seite ' + (front + 1); });
+}
+// Nach dem Loslassen auf die nächste Seite einrasten
+function sky3dSnap(to) {
+  const S = SKY3D, goal = to !== undefined ? to : Math.round(S.phi / S.D) * S.D;
+  cancelAnimationFrame(S.raf);
+  const step = () => { S.phi += (goal - S.phi) * .25; if (Math.abs(goal - S.phi) < .002) S.phi = goal; sky3dDraw(); if (S.phi !== goal) S.raf = requestAnimationFrame(step); };
+  step();
+}
+function mountSky3D() {
+  const box = document.querySelector('[data-sky3d]'); if (!box || !sky3dInit()) return;
+  const S = SKY3D, w = Math.max(320, box.clientWidth || 800), C = skyCols();
+  // Lange Texte: Leinwand breiter machen und waagerecht scrollen
+  const cw = Math.max(w, C * 46 + 140), h = 250;
+  S.w = cw; S.h = h; S.renderer.setSize(cw, h, false);
+  S.renderer.domElement.style.width = cw > w ? cw + 'px' : '100%';
+  let wrap = box.querySelector('.scroll-x');
+  if (!wrap) { wrap = document.createElement('div'); wrap.className = 'scroll-x'; box.insertBefore(wrap, box.firstChild); }
+  wrap.appendChild(S.renderer.domElement);
+  if (S.k !== skyK()) S.phi = 0;
+  sky3dBuild(); sky3dDraw();
+}
 // Text in die Zwischenablage kopieren (mit Ausweichweg für Seiten ohne Zugriff auf die Zwischenablage)
 function copyText(text, msg) {
   const done = () => toast(msg);
@@ -2420,7 +2544,7 @@ function tick() {
     const due = ESCALATIONS.filter(e => !state.events[e.id] && state.duration > e.at && rem <= e.at * 60000 && rem > 0);
     due.slice(0, -1).forEach(e => { state.events[e.id] = true; logEv('Lagemeldung', `${e.at} min vor Ende (ohne Anzeige nachgeholt): ${e.banner}`, { id: 'evt-' + e.id }); });
     if (due.length) escalate(due[due.length - 1]);
-    nudgeHints();
+    if (!G.oldAsk) nudgeHints();
   }
   $('#danger').classList.toggle('hidden', !(live && Date.now() < (G.dangerUntil || 0)));
   // Blackout-Meldung erst zeigen, wenn kein anderes Fenster (z. B. Lehrkraft-Modus) offen ist
@@ -2704,6 +2828,7 @@ const ACTIONS = {
   akteCheck: el => akteCheck(el.dataset.key, el),
   hint: el => useHint(el.dataset.p),
   caesar: el => caesarStep(Number(el.dataset.d)),
+  skyTurn: el => sky3dSnap(Math.round(SKY3D.phi / SKY3D.D) * SKY3D.D - Number(el.dataset.d) * SKY3D.D),
   skyK: el => { state.rail.k = Math.min(12, Math.max(2, skyK() + Number(el.dataset.d))); save(); refreshApp('rail'); SFX.click(); },
   openWiki: el => openTarget('wiki:' + el.dataset.n),
   copySky: () => copyText(skyRows(skyLetters(), skyK()).join(''),
@@ -2797,6 +2922,14 @@ const ACTIONS = {
   tJoker: () => { state.joker.available = true; save(); renderStatus(); teacherPanel(); },
   tReset: () => {
     if (!confirm('Wirklich alles zurücksetzen? Der gesamte Spielstand dieses Geräts wird gelöscht.\n\nTipp: Exportiert vorher die Daten für die Auswertung.')) return;
+    resetGame();
+  },
+  oldGameNew: () => { G.oldAsk = false; resetGame(); },
+  oldGameKeep: () => { G.oldAsk = false; state.oldGameOk = true; save(); closeModal(); },
+  tLogout: () => { teacherOn = false; closeModal(); }
+};
+// Spielstand dieses Geräts löschen und zur Anmeldung zurück (Werkzeug- und Grafik-Einstellungen bleiben)
+function resetGame() {
     try { localStorage.removeItem(STORE_KEY); } catch (e) {}
     Sync.disconnect();   // Dieses Gerät verlässt die Gruppe; der gemeinsame Stand der anderen bleibt erhalten
     const muted = state.muted, settings = state.settings; state = freshState(); state.muted = muted; state.settings = settings; save();
@@ -2808,9 +2941,7 @@ const ACTIONS = {
     if (G.disc) G.disc.rotation.y = 0;
     if (G.drawer) { G.drawer.position.z = 0; G.doorL.rotation.y = 0; G.doorR.rotation.y = 0; }
     showPhase(); redraw3D();
-  },
-  tLogout: () => { teacherOn = false; closeModal(); }
-};
+}
 
 document.addEventListener('click', e => {
   if (!e.target.closest('#startmenu') && !e.target.closest('.tb-start')) toggleStart(false);
@@ -3028,6 +3159,18 @@ if (state.syncCode && Sync.available()) {
   Sync.load(state.syncCode).then(r => { if (r) applyRemote(r); }, () => {});
 }
 showPhase();
+// Alter Spielstand (z. B. vom letzten Test oder der Vorstunde): nachfragen statt mit „Blackout seit 400 min“ weiterzumachen
+const OLD_GAME_H = 6;
+if (state.phase !== 'login' && state.startedAt && !state.oldGameOk && Date.now() - state.startedAt > OLD_GAME_H * 3600000) {
+  G.oldAsk = true;
+  const d = new Date(state.startedAt), when = d.toLocaleDateString('de-DE') + ' um ' + d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) + ' Uhr';
+  showModal(`<div class="big">Alter Spielstand gefunden</div>
+    <p>Auf diesem Gerät ist noch das Spiel von <b>Team ${esc(state.team)}</b> gespeichert, begonnen am ${when}.</p>
+    <p>Wollt ihr ein neues Spiel beginnen?</p>
+    <p class="dim" style="font-size:13px">Für Lehrkräfte: Wer diese Daten noch auswerten will, wählt „Alten Spielstand behalten“ und exportiert sie zuerst im Lehrkraft-Modus.</p>
+    <div class="modal-actions"><button class="btn ghost" data-action="oldGameKeep">Alten Spielstand behalten</button><button class="btn" data-action="oldGameNew">Neues Spiel beginnen</button></div>`);
+}
 </script>
+<script>if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js');</script>
 </body>
 </html>
