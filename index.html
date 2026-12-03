@@ -270,7 +270,9 @@ li.now b{color:var(--warn)}
 .whiteboard{background:#f4f6f7;color:#1a3d8f;border:12px solid #b9c1c6;border-radius:6px;padding:26px;position:relative;min-height:320px;font-family:var(--hand);box-shadow:inset 0 0 40px rgba(0,0,0,.08)}
 .whiteboard .wb-main{font-size:30px;font-weight:700;letter-spacing:5px;line-height:1.6;max-width:72%}
 .whiteboard .scrib{position:absolute;font-size:16px;color:#b0322b}
-.whiteboard svg{position:absolute;right:26px;bottom:22px}
+.whiteboard .wb-sky{position:absolute;right:22px;bottom:14px;text-align:center}
+.whiteboard .wb-sky b{display:block;font-size:26px;color:#b0322b;text-decoration:underline;text-underline-offset:4px;margin-bottom:2px}
+.whiteboard .wb-sky small{display:block;font-size:15px;margin-top:2px}
 .flip{margin-top:14px}
 .backside{margin-top:10px;background:#f2efe6;color:#2a2a2a;border-radius:6px;padding:14px 16px;font-family:var(--hand);font-size:16px}
 .box{border:1px solid var(--line2);border-radius:8px;padding:14px;margin-top:18px;background:var(--panel2)}
@@ -430,7 +432,7 @@ li.now b{color:var(--warn)}
   .sub-grid{grid-template-columns:repeat(7,1fr)}
   .hud-l small{display:none}
   .whiteboard .wb-main{font-size:20px;max-width:100%}
-  .whiteboard svg{position:static;margin-top:16px}
+  .whiteboard .wb-sky{position:static;margin-top:16px;text-align:left}
   #wall-logo{display:none}
 }
 @media print{
@@ -759,7 +761,7 @@ const PUZZLES = {
     'ROT7 heißt: Jeder Buchstabe wurde um 7 Stellen verschoben.',
     'Aus D wird W. Stellt die Caesar-Scheibe auf 7 und schiebt jeden Buchstaben zurück. Das Passwort steht in den letzten drei Wörtern.'] },
   r2: { title: 'Rätsel 2 – Das Whiteboard aus dem Serverraum', tag: 'Strang B', avail: () => true, solved: () => state.unlocked.admin, hints: [
-    'Lest Wiki 2 in Startmappe B. Welches Gerät ist neben dem Text am Whiteboard skizziert?',
+    'Am Whiteboard steht „Skytale!“. Lest Wiki 2 in Startmappe B: Wie funktioniert eine Skytale?',
     'Das ist eine Skytale. Zählt an der Skizze, wie viele Buchstaben um den Stab herum passen, und stellt diese Zahl im Werkzeug „Skytale“ (Forensik-Tools) ein.',
     'Um den Stab passen 8 Buchstaben. Lest jeden 8. Buchstaben: A, D, M, I … Dann beginnt ihr beim 2. Buchstaben: N, O, R, D …'] },
   r3: { title: 'Rätsel 3 – Die Nachricht im Log-Archiv', tag: 'Strang A', avail: () => state.unlocked.logs, solved: () => akteOk('shift'), hints: [
@@ -1784,13 +1786,14 @@ function closeupBody(tab) {
         <div class="wb-main">${esc(FILES.whiteboard.cipher)}</div>
         <div class="scrib" style="left:28px;bottom:20px">Backup-Test Do. ✓</div>
         <div class="scrib" style="right:34px;top:16px;color:#2b7a3a">Kaffee!!</div>
+        <div class="wb-sky"><b>Skytale!</b>
         <svg width="190" height="100" viewBox="0 0 170 90" fill="none" stroke="#1a3d8f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
           <rect x="6" y="33" width="98" height="24" rx="5"/>
           <path d="M20 33l-8 24M34 33l-8 24M48 33l-8 24M62 33l-8 24M76 33l-8 24M90 33l-8 24" stroke="#b0322b" stroke-width="2.5"/>
           <path d="M108 45h10" stroke-width="2"/><path d="M114 41l4 4-4 4" stroke-width="2"/>
           <polygon points="${[0, 1, 2, 3, 4, 5, 6, 7].map(i => { const a = i * Math.PI / 4; return (135 + 19 * Math.cos(a)).toFixed(1) + ',' + (45 + 19 * Math.sin(a)).toFixed(1); }).join(' ')}"/>
           ${[0, 1, 2, 3, 4, 5, 6, 7].map(i => { const a = (i * 45 + 22.5) * Math.PI / 180; return `<circle cx="${(135 + 13 * Math.cos(a)).toFixed(1)}" cy="${(45 + 13 * Math.sin(a)).toFixed(1)}" r="2.4" fill="#b0322b" stroke="none"/>`; }).join('')}
-        </svg></div>`;
+        </svg><small>Text vom Band</small></div></div>`;
     case 'caesar': return caesarHTML();
   }
   return '';
@@ -1894,6 +1897,9 @@ function drawWhiteboard(x, w, h) {
   x.strokeStyle = '#1a3d8f'; x.lineWidth = 6; x.lineCap = 'round';
   // Skizze einer Skytale: Stab mit schräg gewickeltem Band, daneben der achteckige Querschnitt (8 Buchstaben pro Umdrehung)
   const fx = w - 400, fy = h - 200;
+  x.fillStyle = '#b0322b'; x.font = '700 44px "Segoe Print","Comic Sans MS",cursive'; x.fillText('Skytale!', fx + 60, fy - 40);
+  x.fillRect(fx + 60, fy - 30, x.measureText('Skytale!').width, 4);
+  x.fillStyle = '#1a3d8f'; x.font = '26px "Segoe Print","Comic Sans MS",cursive'; x.fillText('Text vom Band', fx + 172 - x.measureText('Text vom Band').width / 2, fy + 130);
   x.lineJoin = 'round'; x.strokeRect(fx, fy, 210, 56);
   x.strokeStyle = '#b0322b'; x.lineWidth = 5;
   for (let i = 1; i <= 6; i++) { x.beginPath(); x.moveTo(fx + i * 30, fy); x.lineTo(fx + i * 30 - 18, fy + 56); x.stroke(); }
