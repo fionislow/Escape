@@ -1,4 +1,4 @@
-const CACHE = 'cert-nord-30679a7c2b';
+const CACHE = 'cert-nord-3469b6d3d2';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', e => {
@@ -8,7 +8,8 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET' || u.origin !== location.origin) return;
-  e.respondWith(fetch(e.request)
+  // no-cache: beim Server nachfragen, ob es eine neue Fassung gibt (sonst hält der Browser-Cache sie bis zu 10 min zurück)
+  e.respondWith(fetch(e.request.url, { cache: 'no-cache' })
     .then(r => { const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); return r; })
     .catch(() => caches.match(e.request).then(m => m || caches.match('./index.html'))));
 });
