@@ -330,14 +330,13 @@ li.now b{color:var(--warn)}
 .sky-grid input:focus{outline:2px solid var(--acc)}
 .sky-k{font:700 22px var(--mono);color:var(--acc);min-width:34px;text-align:center}
 .sky-read{margin-top:12px}
-.brute{border-collapse:collapse;font-family:var(--mono);width:100%;max-width:520px}
-.brute td,.brute th{border:1px solid var(--line);padding:3px 6px}
-.brute th{color:var(--dim);font-weight:400;text-align:left}
-.brute td:first-child{width:120px;color:var(--dim);white-space:nowrap}
-.brute tr.cur td{background:#12301f}
-.brute tr.cur td:first-child{color:var(--acc)}
+.dec-grid{display:flex;flex-wrap:wrap;gap:12px 16px;font-family:var(--mono);margin-top:8px}
+.dec-w{display:flex;gap:2px}
+.dec-c{display:flex;flex-direction:column;align-items:center;width:24px}
+.dec-c b{color:#38e8a0;font-size:15px;line-height:22px}
+.dec-c input{width:24px;padding:3px 0;text-align:center;text-transform:uppercase;font-family:var(--mono);font-weight:700}
+.dec-c.p{width:auto}.dec-c.p i{font-style:normal;color:var(--dim);line-height:28px}
 .brute-prev{margin-top:12px;border:1px dashed var(--acc-d);border-radius:8px;padding:10px 12px}
-.brute input{width:100%;border:none;background:transparent;text-transform:uppercase;padding:3px}
 .sub-grid{display:grid;grid-template-columns:repeat(13,minmax(30px,1fr));gap:4px;margin:12px 0}
 .sub-cell{display:flex;flex-direction:column;align-items:center;font:12px var(--mono)}
 .sub-cell span{color:var(--dim)}
@@ -442,10 +441,6 @@ li.now b{color:var(--warn)}
   #printout .sign div{flex:1;border-top:1px solid #000;padding-top:4px;font-size:9.5pt}
 }
 </style>
-<link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#060a0e">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
 </head>
 <body>
 
@@ -753,14 +748,14 @@ const PUZZLES = {
   r1: { title: 'Rätsel 1 – Die Datei im Papierkorb', tag: 'Strang A', avail: () => true, solved: () => state.unlocked.logs, hints: [
     'Lest Wiki 1 in Startmappe A. Schaut euch auch den Namen der Datei genau an.',
     'ROT7 heißt: Jeder Buchstabe wurde um 7 Stellen verschoben.',
-    'Aus D wird W. Verschiebt jeden Buchstaben um 7 Stellen zurück.'] },
+    'Aus D wird W. Stellt die Caesar-Scheibe auf 7 und schiebt jeden Buchstaben zurück. Das Passwort steht in den letzten drei Wörtern.'] },
   r2: { title: 'Rätsel 2 – Das Whiteboard aus dem Serverraum', tag: 'Strang B', avail: () => true, solved: () => state.unlocked.admin, hints: [
     'Lest Wiki 2 in Startmappe B. Welches Gerät ist neben dem Text am Whiteboard skizziert?',
     'Das ist eine Skytale. Zählt an der Skizze, wie viele Buchstaben um den Stab herum passen, und stellt diese Zahl im Werkzeug „Skytale“ (Forensik-Tools) ein.',
     'Um den Stab passen 8 Buchstaben. Lest jeden 8. Buchstaben: A, D, M, I … Dann beginnt ihr beim 2. Buchstaben: N, O, R, D …'] },
   r3: { title: 'Rätsel 3 – Die Nachricht im Log-Archiv', tag: 'Strang A', avail: () => state.unlocked.logs, solved: () => akteOk('shift'), hints: [
     'Lest Wiki 3. Wie viele mögliche Schlüssel gibt es bei Caesar überhaupt?',
-    'Probiert alle Verschiebungen aus – am schnellsten mit dem Werkzeug „Caesar-Scheibe & Brute Force“ (Forensik-Tools). Tragt die Versuche in die Tabelle ein.',
+    'Probiert alle Verschiebungen aus – am schnellsten mit dem Werkzeug „Caesar-Scheibe & Brute Force“ (Forensik-Tools). Zählt mit, wie viele Verschiebungen es überhaupt gibt.',
     'Das erste Wort hat drei Buchstaben. Die Angreifer schreiben oft über sich selbst.'] },
   r4: { title: 'Rätsel 4 – Die privaten Notizen des Administrators', tag: 'Strang B', avail: () => state.unlocked.admin, solved: () => akteOk('rows'), hints: [
     'Lest Wiki 4. Welcher Buchstabe ist im Deutschen mit Abstand der häufigste? Zählt im Geheimtext nach.',
@@ -769,7 +764,7 @@ const PUZZLES = {
   r5: { title: 'Rätsel 5 – Der Notfallzettel', tag: 'Zusammenführung', avail: () => true, solved: () => state.unlocked.restore, hints: [
     'Ihr braucht je eine Information aus beiden Strängen. Tauscht euch aus, was ihr gefunden habt.',
     'Lest Wiki 5. Der Administrator hat zwei Verfahren kombiniert. Macht beide nacheinander rückgängig.',
-    'Erst jeden Buchstaben um 5 zurückschieben (Caesar-Werkzeug, „Text kopieren“), dann den Text in die Skytale mit 4 Buchstaben pro Umdrehung einfügen und längs des Stabs lesen.'] },
+    'Fügt den Notfallzettel in die Skytale mit 4 Buchstaben pro Umdrehung ein und lest längs des Stabs. Schiebt dann jeden Buchstaben mit der Caesar-Scheibe um 5 zurück.'] },
   zusatz: { title: 'Zusatzrätsel – Die Signatur der Angreifer', tag: 'optional', avail: () => !!state.seen.spiegel, solved: () => akteOk('group'), hints: [
     'Schreibt das Alphabet einmal vorwärts und darunter einmal rückwärts.'] }
 };
@@ -787,7 +782,7 @@ function freshState() {
     joker: { available: false, used: false },
     seen: {}, wiki: { 5: true },
     wins: [], exSel: 'pc', browserPage: 5, mailSel: null, mailRead: {}, mailNotified: false,
-    notes: '', brute: { word: '', rows: Array(25).fill(''), src: 'stand', custom: '' },
+    notes: '', brute: { src: 'stand', custom: '', dec: {} },   // dec: eingetragene Klartextbuchstaben je Text
     rail: { k: 2, cells: {}, src: 'whiteboard', custom: '' },   // Skytale: k = Buchstaben pro Umdrehung
     subst: { src: 'notizen', custom: '', maps: {} },
     freq: { src: 'notizen', custom: '', sort: 'count', manual: {} },
@@ -797,6 +792,7 @@ function freshState() {
     closed: false, tutorialDone: false, tasksOpen: true, stamps: {}, syncCode: null,
     log: [], solvedAt: {}, wrong: {}, assisted: {},
     nudge: { mark: -1, n: 0 },   // Hinweis-Erinnerung (nur auf diesem Gerät)
+    tipWins: false,              // Tipp „mehrere Fenster“ schon gezeigt (nur auf diesem Gerät)
     muted: false
   };
 }
@@ -1116,22 +1112,26 @@ const DESKTOP = [
   ['browser', 'globe', 'CERT-Wiki'], ['file:readme', 'doc', 'LIES_MICH.txt'], ['akte', 'akte', 'Ermittlungs­akte'],
   ['hints', 'hint', 'Hinweise'], ['notes', 'notes', 'Notizblock'], ['tools', 'tools', 'Forensik-Tools']
 ];
-const TOOLS = [['rail', 'rail', 'Skytale'], ['brute', 'brute', 'Caesar-Scheibe & Brute Force'], ['subst', 'subst', 'Zuordnungstabelle A–Z'], ['freq', 'freq', 'Häufigkeitszähler']];
+// Brute Force wird erst freigeschaltet, wenn stand.txt gefunden ist (Caesar-Text ohne Schlüssel im Namen).
+// Bei rot7.txt steht der Schlüssel im Namen – da reicht die Scheibe.
+const bruteOn = () => !!state.seen.stand;
+const bruteName = () => bruteOn() ? 'Caesar-Scheibe & Brute Force' : 'Caesar-Scheibe';
+const TOOLS = [['rail', 'rail', 'Skytale'], ['brute', 'brute', bruteName], ['subst', 'subst', 'Zuordnungstabelle A–Z'], ['freq', 'freq', 'Häufigkeitszähler']];
 
 const APPS = {
   explorer: { icon: 'pc', w: 760, h: 470, flush: true, title: () => FS[state.exSel] ? FS[state.exSel].name : 'Dieser PC', render: renderExplorer },
-  file:     { icon: 'doc', w: 620, h: 500, title: a => FILES[a].name + ' – Editor', render: a => { state.seen[a] = true; save(); return renderFile(a); } },
+  file:     { icon: 'doc', w: 620, h: 500, title: a => FILES[a].name + ' – Editor', render: a => { if (a === 'stand' && !state.seen.stand) bruteUnlock(); state.seen[a] = true; save(); return renderFile(a); } },
   lock:     { icon: 'lock', w: 440, h: 340, title: a => (a === 'logs' ? 'Log-Archiv' : 'Admin') + ' – Zugriff verweigert', render: a => renderLock(a) },
   restore:  { icon: 'exe', w: 580, h: 460, title: () => 'wiederherstellung.exe', render: renderRestore },
   browser:  { icon: 'globe', w: 720, h: 540, flush: true, title: () => 'CERT-Wiki – Browser', render: renderBrowser },
   mail:     { icon: 'mail', w: 800, h: 500, flush: true, title: () => 'Posteingang', render: renderMail },
   bin:      { icon: 'trash', w: 420, h: 260, title: () => 'Papierkorb', render: () => '<div class="empty">Der Papierkorb ist leer.</div>' },
-  tools:    { icon: 'tools', w: 520, h: 280, title: () => 'Forensik-Tools', render: () => `<div class="ex-items" style="padding:0">${TOOLS.map(([o, i, l]) => tile(o, i, l)).join('')}</div><p class="dim" style="font-size:12px;margin-top:14px">Klickt ein Werkzeug an, um es zu öffnen. Für alles mit Caesar (Verschieben im Alphabet) nehmt „Caesar-Scheibe & Brute Force“.</p>` },
+  tools:    { icon: 'tools', w: 520, h: 280, title: () => 'Forensik-Tools', render: () => `<div class="ex-items" style="padding:0">${TOOLS.map(([o, i, l]) => tile(o, i, typeof l === 'function' ? l() : l)).join('')}</div><p class="dim" style="font-size:12px;margin-top:14px">Klickt ein Werkzeug an, um es zu öffnen. Für alles mit Caesar (Verschieben im Alphabet) nehmt „Caesar-Scheibe & Brute Force“.</p>` },
   akte:     { icon: 'akte', w: 600, h: 560, title: () => 'Ermittlungsakte', render: () => TOOL_RENDER.akte() },
   hints:    { icon: 'hint', w: 600, h: 560, title: () => 'Hinweise', render: () => TOOL_RENDER.hints() },
   notes:    { icon: 'notes', w: 520, h: 460, title: () => 'Notizblock', render: () => TOOL_RENDER.notes() },
   rail:     { icon: 'rail', w: 860, h: 600, title: () => 'Skytale', render: () => TOOL_RENDER.rail() },
-  brute:    { icon: 'brute', w: 900, h: 640, title: () => 'Caesar-Scheibe & Brute Force', render: () => TOOL_RENDER.brute() },
+  brute:    { icon: 'brute', w: 900, h: 640, title: bruteName, render: () => TOOL_RENDER.brute() },
   subst:    { icon: 'subst', w: 720, h: 560, title: () => 'Zuordnungstabelle A–Z', render: () => TOOL_RENDER.subst(), after: () => updateSubst() },
   freq:     { icon: 'freq', w: 700, h: 640, title: () => 'Häufigkeitszähler', render: () => TOOL_RENDER.freq(), after: () => updateFreq() }
 };
@@ -1168,9 +1168,19 @@ function openWin(app, arg) {
     // neue Fenster rechts neben den Desktop-Symbolen (zwei Spalten ≈ 200 px), sofern Platz ist
     w = { id, app, arg: arg ?? null, x: Math.max(8, Math.min(aw - ww - 8, 206 + n * 32)), y: Math.max(8, Math.min(ah - hh - 8, 20 + n * 28)), w: ww, h: hh, min: false, max: false, z: 0 };
     state.wins.push(w);
+    if (TIP_APPS.includes(app)) winTip();
   }
   w.min = false; w.z = topZ() + 1; save(); renderWins(); SFX.click();
   return w;
+}
+// Einmaliger Tipp beim ersten Werkzeug: Fenster lassen sich parallel öffnen und nebeneinanderlegen
+const TIP_APPS = ['rail', 'brute', 'subst', 'freq', 'akte', 'notes', 'browser'];
+function winTip() {
+  if (state.tipWins) return;
+  state.tipWins = true;
+  setTimeout(() => toast(`💡 <b>Tipp:</b> Ihr könnt mehrere Fenster gleichzeitig offen haben, z. B. Wiki, Werkzeug und Ermittlungsakte.
+    Zieht sie an der oberen Leiste nebeneinander und ändert ihre Größe an der Ecke unten rechts.
+    Unten in der Taskleiste wechselt ihr zwischen den Fenstern.`, 'warn', 15000), 400);
 }
 function closeWin(id) { state.wins = state.wins.filter(w => w.id !== id); save(); renderWins(); }
 function focusWin(id) {
@@ -1427,21 +1437,19 @@ const TOOL_RENDER = {
       <div data-skybox>${skyBox()}</div>`;
   },
   brute() {
-    let rows = '';
-    const k = state.caesar.k, prev = opt('caesarPreview');
-    for (let i = 0; i < 25; i++) rows += `<tr data-k="${i + 1}" class="${i + 1 === k ? 'cur' : ''}"><td>Verschiebung ${i + 1}</td><td><input data-brute="${i}" value="${esc(state.brute.rows[i])}" maxlength="20"></td></tr>`;
-    return `${wikiLinks(1, 3)}<p class="tool-intro">${prev
-      ? 'Probiert alle 25 Verschiebungen aus: Dreht die Caesar-Scheibe weiter, bis die Vorschau lesbares Deutsch ergibt. Mit dem Knopf tragt ihr das erste Wort in die passende Zeile ein – so seht ihr, wie viele Versuche ein Angreifer höchstens braucht.'
-      : 'Probiert alle 25 Verschiebungen am ersten Wort aus: Dreht die Caesar-Scheibe auf den Schlüssel, sucht jeden Geheimbuchstaben innen und tragt den Buchstaben von außen ein. Teilt die Zeilen in der Gruppe auf.'}</p>
+    const k = state.caesar.k, bf = bruteOn(), prev = bf && opt('caesarPreview');
+    return `${wikiLinks(1, 3)}<p class="tool-intro">${!bf
+      ? 'Stellt die Scheibe auf den Schlüssel. Dann sucht ihr jeden Geheimbuchstaben innen auf der Scheibe und tragt den Buchstaben von außen in das Kästchen darunter ein.'
+      : prev
+      ? 'Schritt 1 – Schlüssel finden: Dreht die Caesar-Scheibe, bis das erste Wort lesbares Deutsch ergibt. Mehr als 25 Versuche braucht man nie (Brute Force). Schritt 2 – entschlüsseln: Sucht jeden Geheimbuchstaben innen auf der Scheibe und tragt den Buchstaben von außen in das Kästchen darunter ein.'
+      : 'Schritt 1 – Schlüssel finden: Dreht die Scheibe auf eine Verschiebung und probiert sie am ersten Wort aus, bis lesbares Deutsch entsteht. Mehr als 25 Versuche braucht man nie (Brute Force). Schritt 2 – entschlüsseln: Sucht jeden Geheimbuchstaben innen auf der Scheibe und tragt den Buchstaben von außen in das Kästchen darunter ein.'}</p>
       ${textPanel('brute')}
       ${prev ? `<div class="brute-prev"><div class="row" style="align-items:center;gap:6px"><button class="btn ghost" style="padding:2px 10px" data-action="caesar" data-d="-1" title="Scheibe zurückdrehen">◀</button>
-        <span class="dim mono" style="font-size:12px">Text mit Verschiebung <b class="caesar-k">${k}</b> zurückgeschoben</span><button class="btn ghost" style="padding:2px 10px" data-action="caesar" data-d="1" title="Scheibe weiterdrehen">▶</button></div>
-        <div class="cipher tool-text" data-dec>${esc(caesarDecode(srcText(state.brute.src, state.brute.custom), k))}</div>
-        <div class="row" style="margin-top:8px"><button class="btn ghost" data-action="bruteTake" ${k ? '' : 'disabled'}>⬇ Erstes Wort in Zeile <span class="caesar-k">${k}</span> eintragen</button>
-        <button class="btn ghost" data-action="copyDec" title="Den zurückgeschobenen Text kopieren, z. B. zum Einfügen in die Skytale">📋 Text kopieren</button></div></div>` : ''}
+        <span class="dim mono" style="font-size:12px">Erstes Wort mit Verschiebung <b class="caesar-k">${k}</b> zurückgeschoben</span><button class="btn ghost" style="padding:2px 10px" data-action="caesar" data-d="1" title="Scheibe weiterdrehen">▶</button></div>
+        <div class="cipher tool-text" data-dec>${esc(firstWordDec(k))}</div></div>` : ''}
       <div class="brute-wrap"><div>${caesarDisc(280)}</div>
-      <div><div class="row" style="margin-bottom:10px;align-items:center"><span class="dim mono">Erstes Wort:</span><input data-brute="word" value="${esc(state.brute.word)}" maxlength="20" style="text-transform:uppercase;max-width:160px"></div>
-      <table class="brute"><tr><th>Schlüssel</th><th>Ergebnis (zurückgeschoben)</th></tr>${rows}</table></div></div>`;
+      <div><div class="row" style="align-items:center;justify-content:space-between"><span class="dim mono">Unter jeden Geheimbuchstaben den Klartextbuchstaben:</span><button class="btn ghost" data-action="decClear">Raster leeren</button></div>
+      <div data-decgrid>${decGrid()}</div></div></div>`;
   },
   subst() {
     const s = state.subst; fixSrc(s);
@@ -1504,6 +1512,13 @@ function copyText(text, msg) {
   if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
 }
 
+// Beim ersten Öffnen von stand.txt: Brute Force im Caesar-Werkzeug freischalten
+function bruteUnlock() {
+  setTimeout(() => {
+    refreshApp('brute'); refreshApp('tools'); renderTaskbar();
+    toast('🔓 <b>Brute Force freigeschaltet:</b> Bei stand.txt steht kein Schlüssel im Namen. Im Werkzeug „Caesar-Scheibe &amp; Brute Force“ könnt ihr jetzt alle Verschiebungen am ersten Wort durchprobieren.', 'warn', 9000);
+  }, 0);
+}
 function caesarHTML() {
   return `<p class="tool-intro" style="text-align:center">Außen: Klartext · Innen: Geheimtext. Dreht die innere Scheibe auf den Schlüssel. Zum Entschlüsseln sucht ihr den Geheimbuchstaben innen und lest außen ab.</p>${caesarDisc(340)}`;
 }
@@ -1539,15 +1554,42 @@ function caesarTable(k) {
 }
 // Jeden Buchstaben um k Stellen zurückschieben (Entschlüsseln bei Caesar)
 const caesarDecode = (text, k) => String(text || '').toUpperCase().replace(/[A-Z]/g, c => AZ[(AZ.indexOf(c) - k + 26) % 26]);
+// Vorschau im Brute-Force-Werkzeug: nur das erste Wort, damit Brute Force schnell geht,
+// der restliche Text aber von Hand mit der Scheibe entschlüsselt wird
+function firstWordDec(k) {
+  const w = (srcText(state.brute.src, state.brute.custom).toUpperCase().match(/[A-Z]+/) || [''])[0];
+  return w ? caesarDecode(w, k) + ' …' : 'Kein Text ausgewählt.';
+}
+// Entschlüsselungsraster: jeder Geheimbuchstabe mit einem Kästchen darunter, Wörter bleiben zusammen
+function decGrid() {
+  const b = state.brute, text = srcText(b.src, b.custom).toUpperCase(), m = (b.dec || {})[b.src] || {};
+  if (!text.trim()) return '<p class="dim">Noch kein Text gewählt.</p>';
+  let h = '<div class="dec-grid">', i = 0;
+  for (const word of text.split(/\s+/).filter(Boolean)) {
+    h += '<span class="dec-w">';
+    for (const ch of word) {
+      h += AZ.includes(ch) ? `<span class="dec-c"><b>${ch}</b><input data-dc="${i}" maxlength="2" autocomplete="off" value="${esc(m[i] || '')}"></span>`
+        : `<span class="dec-c p"><b>&nbsp;</b><i>${esc(ch)}</i></span>`;
+      i++;
+    }
+    h += '</span>';
+  }
+  return h + '</div>';
+}
+const updateDec = () => { const g = document.querySelector('[data-decgrid]'); if (g) g.innerHTML = decGrid(); };
+// Im Raster zum nächsten/vorigen Kästchen springen
+function moveDec(inp, d) {
+  const all = [...document.querySelectorAll('[data-decgrid] [data-dc]')], n = all[all.indexOf(inp) + d];
+  if (n) { n.focus(); n.select(); }
+  return n;
+}
 function caesarStep(d) {
   const st = state.caesar;
   st.k = (st.k + d + 26) % 26; st.rot -= d * 360 / 26; save();
   document.querySelectorAll('.caesar-inner').forEach(g => { g.style.transform = `rotate(${st.rot}deg)`; });
   document.querySelectorAll('.caesar-k').forEach(e => { e.textContent = st.k; });
   document.querySelectorAll('.caesar-table').forEach(t => { t.innerHTML = caesarTable(st.k); });
-  document.querySelectorAll('[data-dec]').forEach(e => { e.textContent = caesarDecode(srcText(state.brute.src, state.brute.custom), st.k); });
-  document.querySelectorAll('.brute tr[data-k]').forEach(tr => tr.classList.toggle('cur', +tr.dataset.k === st.k));
-  document.querySelectorAll('[data-action=bruteTake]').forEach(b => { b.disabled = !st.k; });
+  document.querySelectorAll('[data-dec]').forEach(e => { e.textContent = firstWordDec(st.k); });
   if (G.disc) G.disc.rotation.y = st.rot * Math.PI / 180;
   SFX.click();
 }
@@ -2346,7 +2388,7 @@ function toggleTaskPop(force) {
 const TOUR = [
   ['🖱️', 'Umsehen', 'Maustaste gedrückt halten und ziehen, um euch umzusehen. Nicht alles liegt direkt vor euch!'],
   ['✨', 'Gegenstände untersuchen', 'Was unter der Maus aufleuchtet, könnt ihr anklicken und aus der Nähe ansehen.'],
-  ['💻', 'Am Computer arbeiten', 'Klickt auf den Bildschirm. Dort findet ihr E-Mails, Dateien, Werkzeuge, Hinweise und die Ermittlungsakte.'],
+  ['💻', 'Am Computer arbeiten', 'Klickt auf den Bildschirm. Dort findet ihr E-Mails, Dateien, Werkzeuge, Hinweise und die Ermittlungsakte. Mehrere Fenster können gleichzeitig offen sein: Legt sie nebeneinander und wechselt unten in der Taskleiste.'],
   ['↩️', 'Zurück ins Büro', 'Mit „Zurück“, „Aufstehen“ oder der Esc-Taste.'],
   ['📋', 'Nächste Schritte', 'Oben links steht, was als Nächstes zu tun ist, oben rechts läuft der Countdown. Wenn ihr feststeckt, helfen die Hinweise am Computer.']
 ];
@@ -2664,18 +2706,9 @@ const ACTIONS = {
   caesar: el => caesarStep(Number(el.dataset.d)),
   skyK: el => { state.rail.k = Math.min(12, Math.max(2, skyK() + Number(el.dataset.d))); save(); refreshApp('rail'); SFX.click(); },
   openWiki: el => openTarget('wiki:' + el.dataset.n),
-  copyDec: () => copyText(caesarDecode(srcText(state.brute.src, state.brute.custom), state.caesar.k),
-    '📋 Text kopiert – in der Skytale „Eigener Text …“ wählen und mit Strg+V einfügen'),
   copySky: () => copyText(skyRows(skyLetters(), skyK()).join(''),
-    '📋 Text kopiert – z. B. im Caesar-Werkzeug „Eigener Text …“ wählen und mit Strg+V einfügen'),
-  bruteTake: () => {
-    const k = state.caesar.k, cipher = srcText(state.brute.src, state.brute.custom);
-    if (!k) { toast('Dreht die Scheibe zuerst auf eine Verschiebung zwischen 1 und 25.', 'warn'); return; }
-    const first = (cipher.toUpperCase().match(/[A-Z]+/) || [''])[0];
-    if (!first) return;
-    if (!state.brute.word) state.brute.word = first;
-    state.brute.rows[k - 1] = caesarDecode(first, k); save(); refreshApp('brute'); SFX.click();
-  },
+    '📋 Text kopiert – mit Strg+V einfügen, z. B. in den Notizblock'),
+  decClear: () => { if (state.brute.dec) delete state.brute.dec[state.brute.src]; save(); updateDec(); SFX.click(); },
   hlChar: el => {
     const on = !el.classList.contains('hl'), box = el.closest('.tool-text');
     box.querySelectorAll('.ch.hl').forEach(s => s.classList.remove('hl'));
@@ -2870,7 +2903,18 @@ document.addEventListener('input', e => {
     const m = state.freq.manual[state.freq.src] || (state.freq.manual[state.freq.src] = {});
     m[d.fc] = t.value; save(); updateFreq();
   }
-  else if (d.brute !== undefined) { if (d.brute === 'word') state.brute.word = t.value; else state.brute.rows[+d.brute] = t.value; save(); }
+  else if (d.dc !== undefined) {
+    const dec = state.brute.dec || (state.brute.dec = {}), m = dec[state.brute.src] || (dec[state.brute.src] = {});
+    // Mehrere Buchstaben auf einmal (eingefügt) auf die folgenden Kästchen verteilen
+    const many = e.data && e.data.replace(/[^A-Za-z]/g, '').length > 1;
+    let cur = t;
+    for (const ch of many ? e.data.toUpperCase().replace(/[^A-Z]/g, '') : [t.value.toUpperCase().replace(/[^A-Z]/g, '').slice(-1)]) {
+      if (!cur) break;
+      cur.value = ch; m[cur.dataset.dc] = ch;
+      if (ch) cur = moveDec(cur, 1);
+    }
+    save();
+  }
   else if (d.cell) {
     // Mehrere Buchstaben auf einmal (z. B. eingefügt) auf die folgenden Felder verteilen
     const many = e.data && e.data.replace(/[^A-Za-z]/g, '').length > 1;
@@ -2894,6 +2938,7 @@ document.addEventListener('input', e => {
     if (c) c.textContent = [...t.value.toUpperCase()].filter(ch => AZ.includes(ch)).length + ' Buchstaben';
     if (tool === 'freq') updateFreq();
     if (tool === 'rail') updateSky();
+    if (tool === 'brute') { if (state.brute.dec) delete state.brute.dec.custom; updateDec(); }
   }
 });
 
@@ -2962,6 +3007,11 @@ document.addEventListener('keydown', e => {
     // Leerzeichen ignorieren: Der Geheimtext steht in Fünfergruppen und wird oft mit Leerzeichen abgetippt
     if (e.key === ' ') { e.preventDefault(); return; }
   }
+  if (t.dataset && t.dataset.dc !== undefined) {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); moveDec(t, e.key === 'ArrowRight' ? 1 : -1); return; }
+    if (e.key === 'Backspace' && !t.value) { e.preventDefault(); moveDec(t, -1); return; }
+    if (e.key === ' ') { e.preventDefault(); return; }
+  }
   // Enter bestätigt nur Antwort- und Passwortfelder (nicht z. B. das Spaltenfeld im Raster)
   if (e.key === 'Enter' && t.tagName === 'INPUT' && (t.id === 't-code' || t.id === 'dash-pin' || t.dataset.akte || t.dataset.pw)) {
     if (t.id === 't-code') { ACTIONS.teacherLogin(); return; }
@@ -2979,6 +3029,5 @@ if (state.syncCode && Sync.available()) {
 }
 showPhase();
 </script>
-<script>if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js');</script>
 </body>
 </html>
