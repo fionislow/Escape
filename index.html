@@ -1651,7 +1651,7 @@ function bruteUnlock() {
 function caesarHTML() {
   return `<p class="tool-intro" style="text-align:center">Außen: Klartext · Innen: Geheimtext. Dreht die innere Scheibe auf den Schlüssel. Zum Entschlüsseln sucht ihr den Geheimbuchstaben innen und lest außen ab.</p>${caesarDisc(340)}`;
 }
-// Drehbare Scheibe; kann mehrfach im DOM stehen (Tisch-Nahansicht und Brute-Force-Fenster)
+// Drehbare Scheibe im Caesar-Werkzeug
 function caesarDisc(size) {
   const cx = 170, cy = 170, step = 360 / 26;
   let ring = '', outer = '', inner = '';
@@ -2120,13 +2120,7 @@ function init3D() {
   box(.27, .98, .02, cabM, -.135, 0, 0, G.doorR); box(.015, .12, .02, metalM, -.25, 0, .02, G.doorR);
   tag(cab, 'cabinet');
 
-  // Caesar-Scheibe
-  const disc = new THREE.Group(); disc.position.set(-.34, top, .05); scene.add(disc);
-  add(new THREE.CylinderGeometry(.075, .075, .004, 48), [M(0xc9b58a), M(0xffffff, { map: canvasTex(512, 512, drawDisc(AZ, '#dccaa0', '#2a2216', .43, '700 44px Consolas,monospace')) }), M(0xc9b58a)], 0, .002, 0, disc);
-  G.disc = add(new THREE.CylinderGeometry(.05, .05, .004, 48), [M(0xa8946a), M(0xffffff, { map: canvasTex(512, 512, drawDisc(AZ, '#b9a375', '#0f3d29', .41, '700 58px Consolas,monospace')) }), M(0xa8946a)], 0, .006, 0, disc);
-  G.disc.rotation.y = state.caesar.rot * Math.PI / 180;
-  add(new THREE.CylinderGeometry(.006, .006, .01, 12), M(0x666666, { metalness: .8 }), 0, .008, 0, disc);
-  tag(disc, 'caesar');
+  // (Caesar-Scheibe liegt nicht mehr auf dem Tisch – sie gibt es nur noch als Werkzeug am Computer)
 
   // Kaffeetasse
   const mugM = M(0x7a2222, { roughness: .4 });
@@ -2338,7 +2332,7 @@ function backToRoom() {
 function showNoGL() {
   const n = $('#nogl');
   n.classList.toggle('hidden', state.phase !== 'desk' || G.mode !== 'room');
-  const keys = ['monitor', 'zettel', 'whiteboard', 'caesar', 'drawer', 'cabinet'].concat(state.found.A ? ['mappeA'] : [], state.found.B ? ['mappeB'] : []);
+  const keys = ['monitor', 'zettel', 'whiteboard', 'drawer', 'cabinet'].concat(state.found.A ? ['mappeA'] : [], state.found.B ? ['mappeB'] : []);
   n.innerHTML = `<div class="card"><h2>3D-Ansicht nicht verfügbar</h2><p class="dim">Dieser Browser unterstützt kein WebGL. Ihr könnt trotzdem alles im Büro untersuchen:</p>
     <div class="t-row">${keys.map(k => `<button class="btn ghost" data-action="focus" data-key="${k}">${ITEMS[k].label}</button>`).join('')}</div></div>`;
 }
