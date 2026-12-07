@@ -183,8 +183,12 @@ li.now b{color:var(--warn)}
 .tb-start{width:40px;height:38px;display:flex;align-items:center;justify-content:center;background:transparent;border:1px solid transparent;border-radius:6px}
 .tb-start:hover,.tb-start.on{background:#1d2731;border-color:#2c3a47}
 .tb-start .svgi{width:26px;height:26px}
-#tb-wins{display:flex;gap:4px;flex:1;min-width:0;overflow:hidden}
-.tb-win{display:flex;align-items:center;gap:6px;max-width:180px;height:38px;padding:0 10px;background:transparent;border:1px solid transparent;border-radius:6px;font-size:12px;position:relative}
+#tb-wins{display:flex;gap:4px;flex:1;min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;scrollbar-color:#3a4a58 transparent;scroll-behavior:smooth}
+#tb-wins::-webkit-scrollbar{height:5px}#tb-wins::-webkit-scrollbar-thumb{background:#3a4a58;border-radius:3px}
+.tb-scroll{display:none;flex:none;width:24px;height:38px;align-items:center;justify-content:center;background:#1a2530;border:1px solid #2c3a47;border-radius:6px;color:var(--text);font-size:16px;line-height:1}
+.tb-scroll:hover:not(:disabled){border-color:var(--acc2)}.tb-scroll:disabled{opacity:.3}
+#taskbar.tb-over .tb-scroll{display:flex}
+.tb-win{flex:none;display:flex;align-items:center;gap:6px;max-width:180px;height:38px;padding:0 10px;background:transparent;border:1px solid transparent;border-radius:6px;font-size:12px;position:relative}
 .tb-win span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tb-win .svgi{width:18px;height:18px}
 .tb-win:hover{background:#1d2731}
@@ -487,7 +491,9 @@ li.now b{color:var(--warn)}
     <footer id="taskbar">
       <button class="tb-start" data-action="startMenu" title="Start"></button>
       <button class="tb-task" data-action="taskPop" id="tb-task" title="Nächste Schritte"></button>
+      <button class="tb-scroll" data-action="tbScroll" data-d="-1" title="Nach links scrollen">‹</button>
       <div id="tb-wins"></div>
+      <button class="tb-scroll" data-action="tbScroll" data-d="1" title="Nach rechts scrollen">›</button>
       <div class="tray">
         <button class="sync-badge hidden" id="sync-badge2" data-action="showCode"></button>
         <span id="sb-hints"></span>
@@ -1246,8 +1252,27 @@ function renderWinBody(w) {
 function refreshWins() { state.wins.forEach(renderWinBody); renderTaskbar(); renderIcons(); }
 function refreshApp(app) { state.wins.filter(w => w.app === app).forEach(renderWinBody); }
 function renderTaskbar() {
-  const top = topZ();
-  $('#tb-wins').innerHTML = state.wins.map(w => `<button class="tb-win ${w.z === top && !w.min ? 'active' : ''}" data-action="tbWin" data-id="${esc(w.id)}" title="${esc(APPS[w.app].title(w.arg))}">${ICON(APPS[w.app].icon)}<span>${esc(APPS[w.app].title(w.arg))}</span></button>`).join('');
+  const top = topZ(), box = $('#tb-wins'), keep = box.scrollLeft;
+  box.innerHTML = state.wins.map(w => `<button class="tb-win ${w.z === top && !w.min ? 'active' : ''}" data-action="tbWin" data-id="${esc(w.id)}" title="${esc(APPS[w.app].title(w.arg))}">${ICON(APPS[w.app].icon)}<span>${esc(APPS[w.app].title(w.arg))}</span></button>`).join('');
+  box.style.scrollBehavior = 'auto'; box.scrollLeft = keep; box.style.scrollBehavior = '';
+  // Aktives Fenster sichtbar halten (z. B. ein neu geöffnetes ganz rechts)
+  const act = box.querySelector('.tb-win.active');
+  if (act && act.dataset.id !== tbLastActive) {
+    tbLastActive = act.dataset.id;
+    const l = act.offsetLeft - box.offsetLeft, r = l + act.offsetWidth;
+    if (l < box.scrollLeft) box.scrollLeft = l - 4; else if (r > box.scrollLeft + box.clientWidth) box.scrollLeft = r - box.clientWidth + 4;
+  }
+  tbScrollState();
+}
+// Taskleiste: Pfeile nur zeigen, wenn nicht alle Fenster hineinpassen
+let tbLastActive = null;
+function tbScrollState() {
+  const box = $('#tb-wins'); if (!box) return;
+  const over = box.scrollWidth > box.clientWidth + 1;
+  $('#taskbar').classList.toggle('tb-over', over);
+  const [l, r] = document.querySelectorAll('#taskbar .tb-scroll');
+  if (l) l.disabled = box.scrollLeft <= 0;
+  if (r) r.disabled = box.scrollLeft + box.clientWidth >= box.scrollWidth - 1;
 }
 function renderStatus() {
   $('#sb-hints').textContent = `💡 ${hintsCounted()}`;
@@ -1647,9 +1672,6 @@ function bruteUnlock() {
     toast('🔓 <b>Brute Force freigeschaltet:</b> Bei stand.txt steht kein Schlüssel im Namen. Im Werkzeug „Caesar-Scheibe &amp; Brute Force“ könnt ihr jetzt alle Verschiebungen am ersten Wort durchprobieren.', 'warn', 9000);
   }, 0);
 }
-function caesarHTML() {
-  return `<p class="tool-intro" style="text-align:center">Außen: Geheimtext · Innen: Klartext. Dreht die innere Scheibe auf den Schlüssel. Zum Entschlüsseln sucht ihr den Geheimbuchstaben außen und lest innen ab.</p>${caesarDisc(340)}`;
-}
 // Drehbare Scheibe im Caesar-Werkzeug
 function caesarDisc(size) {
   const cx = 170, cy = 170, step = 360 / 26;
@@ -1722,7 +1744,6 @@ function caesarStep(d) {
   document.querySelectorAll('.caesar-k').forEach(e => { e.textContent = st.k; });
   document.querySelectorAll('.caesar-table').forEach(t => { t.innerHTML = caesarTable(st.k); });
   document.querySelectorAll('[data-dec]').forEach(e => { e.textContent = firstWordDec(st.k); });
-  if (G.disc) G.disc.rotation.y = st.rot * Math.PI / 180;
   SFX.click();
 }
 
@@ -1768,8 +1789,7 @@ const CLOSEUPS = {
   zettel: { title: 'Notfallzettel', tabs: [['zettel', 'Zettel']] },
   mappeA: { title: 'Startmappe A · Asservat Buchhaltungsrechner', tabs: [['rot7', 'Ausdruck rot7.txt'], ['wiki1', 'Wiki 1']] },
   mappeB: { title: 'Startmappe B · Asservat Serverraum', tabs: [['protokoll', 'Sicherstellungsprotokoll'], ['wiki2', 'Wiki 2']] },
-  whiteboard: { title: 'Whiteboard aus dem Serverraum', tabs: [['whiteboard', 'Whiteboard']] },
-  caesar: { title: 'Caesar-Scheibe', tabs: [['caesar', 'Scheibe']] }
+  whiteboard: { title: 'Whiteboard aus dem Serverraum', tabs: [['whiteboard', 'Whiteboard']] }
 };
 const cuTab = {};
 function closeupBody(tab) {
@@ -1800,7 +1820,6 @@ function closeupBody(tab) {
           <polygon points="${[0, 1, 2, 3, 4, 5, 6, 7].map(i => { const a = i * Math.PI / 4; return (135 + 19 * Math.cos(a)).toFixed(1) + ',' + (45 + 19 * Math.sin(a)).toFixed(1); }).join(' ')}"/>
           ${[0, 1, 2, 3, 4, 5, 6, 7].map(i => { const a = (i * 45 + 22.5) * Math.PI / 180; return `<circle cx="${(135 + 13 * Math.cos(a)).toFixed(1)}" cy="${(45 + 13 * Math.sin(a)).toFixed(1)}" r="2.4" fill="#b0322b" stroke="none"/>`; }).join('')}
         </svg><small>Text vom Band</small></div></div>`;
-    case 'caesar': return caesarHTML();
   }
   return '';
 }
@@ -1819,7 +1838,6 @@ const ITEMS = {
   zettel:     { label: 'Notfallzettel',   pos: [.23, .95, -.2],    tgt: [.25, .93, -.45] },
   mappeA:     { label: 'Startmappe A',    pos: [-.52, 1.18, .2],   tgt: [-.58, .77, -.12] },
   mappeB:     { label: 'Startmappe B',    pos: [.56, 1.18, .16],   tgt: [.6, .77, -.16] },
-  caesar:     { label: 'Caesar-Scheibe',  pos: [-.33, 1.02, .32],  tgt: [-.34, .78, .05] },
   drawer:     { label: 'Rollcontainer',   pos: [.42, 1.08, 1.0],   tgt: [.42, .5, .25] },
   cabinet:    { label: 'Aktenschrank',    pos: [-.9, 1.12, .55],   tgt: [-1.27, .62, -.75] },
   whiteboard: { label: 'Whiteboard',      pos: [.86, 1.5, .15],    tgt: [.86, 1.5, -1] },
@@ -2823,6 +2841,7 @@ const ACTIONS = {
   winMin: el => { const w = state.wins.find(x => x.id === el.dataset.id); if (w) { w.min = true; save(); renderWins(); } },
   winMax: el => { const w = state.wins.find(x => x.id === el.dataset.id); if (w) { w.max = !w.max; save(); renderWins(); } },
   winClose: el => closeWin(el.dataset.id),
+  tbScroll: el => { const box = $('#tb-wins'); box.scrollBy({ left: Number(el.dataset.d) * Math.max(160, box.clientWidth * .6) }); },
   tbWin: el => {
     const w = state.wins.find(x => x.id === el.dataset.id); if (!w) return;
     if (w.z === topZ() && !w.min) w.min = true; else { w.min = false; w.z = topZ() + 1; }
@@ -2933,11 +2952,22 @@ function resetGame() {
     ['#report', '#monitor', '#closeup', '#back', '#danger', '#alertbar', '#final', '#tour', '#taskpop', '#pause'].forEach(s => $(s).classList.add('hidden'));
     document.querySelectorAll('#deskarea .win').forEach(el => el.remove());
     G.mode = 'room'; G.focus = null; G.yaw = 0; G.pitch = 0;
-    if (G.disc) G.disc.rotation.y = 0;
     if (G.drawer) { G.drawer.position.z = 0; G.doorL.rotation.y = 0; G.doorR.rotation.y = 0; }
     showPhase(); redraw3D();
 }
 
+// Taskleiste: Mausrad scrollt waagerecht durch die offenen Fenster
+(() => {
+  const box = $('#tb-wins');
+  box.addEventListener('wheel', e => {
+    if (box.scrollWidth <= box.clientWidth) return;
+    const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+    if (!d) return;
+    e.preventDefault(); box.style.scrollBehavior = 'auto'; box.scrollLeft += d; box.style.scrollBehavior = '';
+  }, { passive: false });
+  box.addEventListener('scroll', tbScrollState, { passive: true });
+  window.addEventListener('resize', tbScrollState);
+})();
 document.addEventListener('click', e => {
   if (!e.target.closest('#startmenu') && !e.target.closest('.tb-start')) toggleStart(false);
   if (!e.target.closest('#taskpop') && !e.target.closest('#tb-task')) toggleTaskPop(false);
